@@ -1,10 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { faGoogle, faGithub } from '@fortawesome/free-brands-svg-icons'
 import { faEnvelope, faChevronRight } from '@fortawesome/free-solid-svg-icons'
+import { createPortal } from 'react-dom'
 
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/hooks/useToast'
@@ -43,6 +44,12 @@ const LoginButton = () => {
   const { toast, showToast } = useToast()
   const [isSelecting, setIsSelecting] = useState(false)
   const [isProcessing, setIsProcessing] = useState(false)
+  const [isMounted, setIsMounted] = useState(false)
+
+  useEffect(() => {
+    setIsMounted(true)
+    return () => setIsMounted(false)
+  }, [])
 
   const handleProviderSelect = async (provider: OAuthProvider) => {
     if (isProcessing) return
@@ -103,61 +110,64 @@ const LoginButton = () => {
         ログイン
       </Button>
 
-      {isSelecting && (
-        <div className={styles.overlay} onClick={handleOverlayClick}>
-          <div className={styles.panel}>
-            <div className={styles.panelHeader}>
-              <span className={styles.panelBadge}>Sign in</span>
-              <div className={styles.title}>ログイン方法を選択</div>
-              <p className={styles.subtitle}>
-                普段お使いのアカウントを選んで、すぐに旅のコンテンツにアクセスできます。
-              </p>
-            </div>
+      {isMounted &&
+        isSelecting &&
+        createPortal(
+          <div className={styles.overlay} onClick={handleOverlayClick}>
+            <div className={styles.panel}>
+              <div className={styles.panelHeader}>
+                <span className={styles.panelBadge}>Sign in</span>
+                <div className={styles.title}>ログイン方法を選択</div>
+                <p className={styles.subtitle}>
+                  普段お使いのアカウントを選んで、すぐに旅のコンテンツにアクセスできます。
+                </p>
+              </div>
 
-            <div className={styles.options}>
-              {OAUTH_PROVIDERS.map((provider) => (
+              <div className={styles.options}>
+                {OAUTH_PROVIDERS.map((provider) => (
+                  <button
+                    key={provider.key}
+                    type="button"
+                    onClick={() => handleProviderSelect(provider.key)}
+                    disabled={isProcessing}
+                    className={`${styles.option} ${provider.className}`}
+                  >
+                    <span className={styles.optionIconWrap}>
+                      <FontAwesomeIcon icon={provider.icon} className={styles.optionIcon} />
+                    </span>
+                    <span className={styles.optionText}>
+                      <span className={styles.optionTitle}>{provider.label}</span>
+                      <span className={styles.optionDescription}>{provider.description}</span>
+                    </span>
+                    <FontAwesomeIcon icon={faChevronRight} className={styles.optionArrow} />
+                  </button>
+                ))}
+
                 <button
-                  key={provider.key}
                   type="button"
-                  onClick={() => handleProviderSelect(provider.key)}
-                  disabled={isProcessing}
-                  className={`${styles.option} ${provider.className}`}
+                  onClick={handleEmailSignIn}
+                  className={`${styles.option} ${styles.optionEmail}`}
                 >
                   <span className={styles.optionIconWrap}>
-                    <FontAwesomeIcon icon={provider.icon} className={styles.optionIcon} />
+                    <FontAwesomeIcon icon={faEnvelope} className={styles.optionIcon} />
                   </span>
                   <span className={styles.optionText}>
-                    <span className={styles.optionTitle}>{provider.label}</span>
-                    <span className={styles.optionDescription}>{provider.description}</span>
+                    <span className={styles.optionTitle}>メールアドレスでログイン</span>
+                    <span className={styles.optionDescription}>ワンタイムリンクをメールでお送りします</span>
                   </span>
                   <FontAwesomeIcon icon={faChevronRight} className={styles.optionArrow} />
                 </button>
-              ))}
+              </div>
 
-              <button
-                type="button"
-                onClick={handleEmailSignIn}
-                className={`${styles.option} ${styles.optionEmail}`}
-              >
-                <span className={styles.optionIconWrap}>
-                  <FontAwesomeIcon icon={faEnvelope} className={styles.optionIcon} />
-                </span>
-                <span className={styles.optionText}>
-                  <span className={styles.optionTitle}>メールアドレスでログイン</span>
-                  <span className={styles.optionDescription}>ワンタイムリンクをメールでお送りします</span>
-                </span>
-                <FontAwesomeIcon icon={faChevronRight} className={styles.optionArrow} />
-              </button>
+              <div className={styles.actions}>
+                <button type="button" onClick={handleCloseSelection} className={styles.cancel}>
+                  キャンセル
+                </button>
+              </div>
             </div>
-
-            <div className={styles.actions}>
-              <button type="button" onClick={handleCloseSelection} className={styles.cancel}>
-                キャンセル
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
 
       <Toast message={toast.message} type={toast.type} show={toast.show} />
     </>
