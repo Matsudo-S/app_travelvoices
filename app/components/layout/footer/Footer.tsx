@@ -66,7 +66,7 @@ const Footer = () => {
         <div className={styles.footer__content}>
           {/* Travel Voicesについて */}
           <div className={`${styles.footer__section} ${styles.footer__about}`}>
-            <h3 className={styles.footer__sectionTitle}>Travel Voices<span className={styles.footer__br}></span> 〜 あなたの旅には、きっと意味がある 〜</h3>
+            <h3 className={`${styles.footer__sectionTitle} ${styles.footer__aboutTitle}`}><span>Travel Voices</span><span className={styles.footer__concept}>〜あなたの旅には、きっと意味がある〜</span></h3>
             <div className={styles.footer__sustainability}>
               <p>
                 Travel Voicesは、<span className={styles.footer__br}></span>旅行の魅力を個々人の旅行の経験を通して提供します。<span className={styles.footer__br}></span>
