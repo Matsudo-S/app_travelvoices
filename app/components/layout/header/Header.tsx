@@ -93,7 +93,7 @@ const Header = () => {
           <Link href="/price" className={`${styles['header__link']} ${styles['header__link--underline']}`}>
             <span>
               <div className={styles['header__item-main']}>price</div>
-              <div className={styles['header__item-sub']}>料金</div>
+              <div className={styles['header__item-sub']}>料金プラン</div>
             </span>
           </Link>
           {user?.session && (

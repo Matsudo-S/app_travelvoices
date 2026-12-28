@@ -1,5 +1,5 @@
 .footer {
-  background: #2a2a2a;
+  background: #14201e;
   color: white;
   position: relative;
   width: 100%;
@@ -52,7 +52,7 @@
 }
 
 .footer__icon:hover {
-  color: #ffd700;
+  color: #d8a37c;
   transform: rotate(360deg);
 }
 
@@ -163,7 +163,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #4a9eff;
+  color: #d8a37c;
 }
 
 .footer__sustainability {
@@ -173,13 +173,13 @@
 }
 
 .footer__sustainabilityLink {
-  color: #4a9eff;
+  color: #d8a37c;
   text-decoration: underline;
   margin-left: 4px;
 }
 
 .footer__sustainabilityLink:hover {
-  color: #66b3ff;
+  color: #e4b995;
 }
 
 .footer__br {
@@ -232,12 +232,12 @@
 }
 
 .footer__copyright a {
-  color: #4a9eff;
+  color: #d8a37c;
   text-decoration: underline;
 }
 
 .footer__copyright a:hover {
-  color: #66b3ff;
+  color: #e4b995;
 }
 
 .footer__bottomLinks {
@@ -286,7 +286,7 @@
   border-radius: 50%;
   background: white;
   border: none;
-  color: #2a2a2a;
+  color: #14201e;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -417,5 +417,43 @@
 
   .footer__scrollContent {
     animation: elegantScroll 25s ease-in-out infinite;
+  }
+}
+
+/* Editorial footer refinement */
+.footer__aboutTitle { display: flex; flex-direction: column; gap: 8px; }
+.footer__concept { white-space: nowrap; }
+@media (max-width: 768px) {
+  .footer__about { text-align: center; }
+  .footer__aboutTitle { align-items: center; }
+  .footer__concept {
+    font-size: clamp(15px, 4.6vw, 20px);
+    letter-spacing: 0;
+  }
+  .footer__sustainability p {
+    max-width: 30em;
+    margin: 0 auto;
+    line-height: 1.9;
+    text-wrap: balance;
+  }
+  .footer__sustainability .footer__br { display: none; }
+  .footer__aboutLink { display: inline-block; margin-top: 10px; padding: 6px 4px; }
+  .footer__linksContainer { gap: 38px; }
+  .footer__links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 56px;
+    row-gap: 10px;
+    width: min(430px, 100%);
+    margin: 0 auto;
+  }
+  .footer__links li { margin: 0; }
+  .footer__links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 4px;
+    white-space: nowrap;
   }
 }

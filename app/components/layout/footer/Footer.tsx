@@ -55,7 +55,7 @@ const Footer = () => {
               <div className={styles.footer__icon}>
                 <FontAwesomeIcon icon={faGift} />
               </div>
-              <span>（案）初回ログインから2週間無料キャンペーン中</span>
+              <span>あなたの旅には、きっと意味がある。</span>
             </div>
           </div>
         </div>
@@ -66,11 +66,11 @@ const Footer = () => {
         <div className={styles.footer__content}>
           {/* Travel Voicesについて */}
           <div className={`${styles.footer__section} ${styles.footer__about}`}>
-            <h3 className={styles.footer__sectionTitle}>Travel Voices<span className={styles.footer__br}></span> 〜 あなたの旅には、きっと意味がある 〜</h3>
+            <h3 className={`${styles.footer__sectionTitle} ${styles.footer__aboutTitle}`}><span>Travel Voices</span><span className={styles.footer__concept}>〜あなたの旅には、きっと意味がある〜</span></h3>
             <div className={styles.footer__sustainability}>
               <p>
-                Travel Voicesは、<span className={styles.footer__br}></span>旅行の魅力を個々人の旅行の経験を通して提供します。<span className={styles.footer__br}></span>
-                <Link href="/about" className={styles.footer__aboutLink}>詳細はこちら</Link>
+                Travel Voicesは、実際に旅した人の記録を通して、旅の魅力を届けるサービスです。<span className={styles.footer__br}></span>
+                <Link href="/about" className={styles.footer__aboutLink}>Travel Voicesについて</Link>
               </p>
             </div>
           </div>
@@ -93,7 +93,6 @@ const Footer = () => {
               <h3 className={styles.footer__sectionTitle}>アカウント</h3>
               <ul className={styles.footer__links}>
                 <li><Link href="/mypage" className={styles.footer__mypageLink}>マイページ</Link></li>
-                <li><Link href="/404" className={styles.footer__errorLink}>404ページ（確認用。あとで消す）</Link></li>
               </ul>
             </div>
 
@@ -128,8 +127,8 @@ const Footer = () => {
       <div className={styles.footer__bottom}>
         <div className={styles.footer__bottomContent}>
           <div className={styles.footer__copyright}>
-            <p>Copyright&nbsp;&copy;&nbsp;2025&nbsp;Travel Voices | このサイトは日本の消費者を対象としています。</p>
-            <p>詳細については、<Link href="/privacy" className={styles.footer__privacyLink}>プライバシーポリシー</Link>をご覧ください。</p>
+            <p>&copy;&nbsp;2026&nbsp;Travel Voices</p>
+            <p>個人情報の取り扱いについては、<Link href="/privacy" className={styles.footer__privacyLink}>プライバシーポリシー</Link>をご覧ください。</p>
           </div>
           <div className={styles.footer__bottomLinks}>
             <div className={styles.footer__bottomLinksRow}>

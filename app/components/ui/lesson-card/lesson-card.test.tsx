@@ -1,9 +1,9 @@
 import { render, screen } from '@testing-library/react';
-import LessonCard from './page';
+import LessonCard from './lesson-card';
 import { Lesson } from '../../../types';
 
 const mockLesson: Lesson = {
-  id: '1',
+  id: 1,
   title: 'テストレッスン',
   description: 'テスト用のレッスンです',
   content: 'テストコンテンツ',
@@ -22,8 +22,8 @@ describe('LessonCard', () => {
     expect(screen.getByText('テスト用のレッスンです')).toBeInTheDocument();
   });
 
-  it('レッスンの内容を表示する', () => {
+  it('記事への導線を表示する', () => {
     render(<LessonCard lesson={mockLesson} />);
-    expect(screen.getByText('テストコンテンツ')).toBeInTheDocument();
+    expect(screen.getByText('この旅を読む →')).toBeInTheDocument();
   });
 });

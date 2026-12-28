@@ -22,7 +22,7 @@
 }
 
 .hamburger span {
-  background-color: white;
+  background-color: var(--ink);
   display: block;
   height: 2px;
   position: absolute;
@@ -50,7 +50,7 @@
 
 /* Hamburger active */
 .hamburger.is-active span {
-  background-color: white;
+  background-color: var(--ink);
 }
 
 .hamburger.is-active span:nth-child(1) {

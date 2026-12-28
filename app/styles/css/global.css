@@ -12,15 +12,36 @@ button,
   cursor: pointer;
 }
 
-/* bodyの基本設定 */
+/* Design tokens: paper, ink, deep sea, persimmon */
+:root {
+  --paper: #f7f3ec;
+  --paper-soft: #fcfaf6;
+  --ink: #1d2421;
+  --ink-soft: #4d5852;
+  --muted: #6f7772;
+  --sea: #0e5a5a;
+  --sea-deep: #083f42;
+  --persimmon: #c96f3b;
+  --line: #e3ddd2;
+  --font-display: var(--font-serif), "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-body: var(--font-sans), "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",
-    "Ubuntu", "Cantarell", "Fira Sans", "Droid Sans", "Helvetica Neue",
-    sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  line-height: 1.6;
+  line-height: 1.75;
+  letter-spacing: .01em;
+}
+
+::selection { background: #d9e7df; color: var(--sea-deep); }
+:focus-visible { outline: 2px solid var(--persimmon); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
 
 /* コードフォント設定 */
@@ -31,13 +52,13 @@ code {
 
 /* ページコンテナ - Header以外の部分の左右余白 */
 .page-container {
-  padding: 0 15px; /* SPデフォルト */
+  max-width: 1280px; margin: 0 auto; padding: 0 20px;
 }
 
 /* PCサイズでの余白調整 */
 @media (min-width: 768px) {
   .page-container {
-    padding: 0 25px;
+    padding: 0 40px;
   }
 }
 
@@ -60,12 +81,12 @@ code {
 }
 
 .btn-primary {
-  background-color: #007bff;
+  background-color: var(--sea);
   color: white;
 }
 
 .btn-primary:hover {
-  background-color: #0056b3;
+  background-color: var(--sea-deep);
 }
 
 /* 追加のユーティリティクラス */

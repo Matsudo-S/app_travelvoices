@@ -92,14 +92,14 @@ const HomePrefectureSection = () => {
     <section className={styles.section}>
       <div className={styles.inner}>
         <h2 className={styles.title}>都道府県・カテゴリから探す</h2>
-        <p className={styles.subtitle}>気になるエリアやカテゴリを選択して、関連記事を検索できます。</p>
+        <p className={styles.subtitle}>行きたい地域や興味のあるカテゴリを選んで、旅の記事を探せます。</p>
 
 
         <div className={styles.grid}>
           {/* 地図セクション（1024px以上のみ表示） */}
           <div className={styles.mapSection}>
             <div className={styles.mapHeader}>
-              <h3 className={styles.mapTitle}>気になる都道府県を選択してください</h3>
+              <h3 className={styles.mapTitle}>都道府県を選ぶ</h3>
             </div>
             <div className={styles.mapWrapper}>
               <div className={styles.mapImageHolder}>
@@ -142,7 +142,7 @@ const HomePrefectureSection = () => {
           {/* 都道府県選択セクション（1024px以下のみ表示） */}
           <div className={styles.prefectureSection}>
             <div className={styles.prefectureHeader}>
-              <h3 className={styles.prefectureTitle}>気になる都道府県を選択してください</h3>
+              <h3 className={styles.prefectureTitle}>都道府県を選ぶ</h3>
             </div>
             <div className={styles.prefectureGrid}>
               {Object.entries(REGIONS).map(([region, prefectures]) => (
@@ -168,7 +168,7 @@ const HomePrefectureSection = () => {
           <div className={styles.controlsSection}>
             <div className={styles.controls}>
               <div className={styles.field}>
-                <label className={styles.label}>カテゴリ（複数選択可）</label>
+                <label className={styles.label}>カテゴリ（複数選べます）</label>
                 <div className={styles.categoryGrid}>
                   {CATEGORIES.map((category) => (
                     <button
@@ -186,9 +186,9 @@ const HomePrefectureSection = () => {
               {selectedPrefectures.length > 0 && (
                 <div className={styles.compactSelectedSection}>
                   <div className={styles.compactSelectedHeader}>
-                    <h4 className={styles.compactSelectedTitle}>選択した都道府県({selectedPrefectures.length})</h4>
+                    <h4 className={styles.compactSelectedTitle}>選択中の都道府県（{selectedPrefectures.length}件）</h4>
                     <button className={styles.compactClearButton} onClick={clearAllPrefectures}>
-                      すべて削除
+                      すべて解除
                     </button>
                   </div>
                   <div className={styles.compactSelectedTags}>
@@ -198,7 +198,7 @@ const HomePrefectureSection = () => {
                         <button 
                           className={styles.compactRemoveTag} 
                           onClick={() => removePrefecture(pref)}
-                          aria-label={`${pref}を削除`}
+                          aria-label={`${pref}の選択を解除`}
                         >
                           ×
                         </button>
@@ -212,9 +212,9 @@ const HomePrefectureSection = () => {
               {selectedCategories.length > 0 && (
                 <div className={styles.compactSelectedSection}>
                   <div className={styles.compactSelectedHeader}>
-                    <h4 className={styles.compactSelectedTitle}>選択したカテゴリ({selectedCategories.length})</h4>
+                    <h4 className={styles.compactSelectedTitle}>選択中のカテゴリ（{selectedCategories.length}件）</h4>
                     <button className={styles.compactClearButton} onClick={clearAllCategories}>
-                      すべて削除
+                      すべて解除
                     </button>
                   </div>
                   <div className={styles.compactSelectedTags}>
@@ -224,7 +224,7 @@ const HomePrefectureSection = () => {
                         <button 
                           className={styles.compactRemoveTag} 
                           onClick={() => removeCategory(cat)}
-                          aria-label={`${cat}を削除`}
+                          aria-label={`${cat}の選択を解除`}
                         >
                           ×
                         </button>
@@ -240,7 +240,7 @@ const HomePrefectureSection = () => {
                 onClick={handleSearch}
                 disabled={isDisabled}
               >
-                記事を検索する
+                この条件で記事を探す
               </Button>
             </div>
           </div>

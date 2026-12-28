@@ -1,6 +1,6 @@
 .header {
   height: 80px;
-  background: #2a2a2a;
+  background: rgba(247,243,236,.94); border-bottom: 1px solid var(--line);
   position: fixed;
   z-index: 900;
   top: 0;
@@ -10,7 +10,7 @@
 }
 
 .header.is-scrolled {
-  background: rgba(42, 42, 42, 0.68);
+  background: rgba(247,243,236,.82);
   backdrop-filter: blur(10px);
 }
 
@@ -36,9 +36,9 @@
   object-fit: contain;
   align-items: center;
   justify-content: center;
-  color: white;
+  color: var(--ink);
   font-size: 1.25rem;
-  font-weight: 700;
+  font-family: var(--font-display); font-weight: 600; letter-spacing: .08em; line-height: 1.05;
   text-transform: capitalize;
   transition: all 0.3s;
   padding: 0 50px;
@@ -67,8 +67,8 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: white;
-  font-size: 18px;
+  color: var(--ink);
+  font-size: 15px; letter-spacing: .12em;
   line-height: 1;
   transition: opacity 0.3s ease;
 }
@@ -79,14 +79,14 @@
 
 /* 2行表示のスタイル */
 .header__item-main {
-  color: white;
-  font-size: 18px;
+  color: var(--ink);
+  font-size: 15px; letter-spacing: .12em;
   line-height: 1;
   text-transform: capitalize;
 }
 
 .header__item-sub {
-  color: white;
+  color: var(--ink);
   font-size: 12px;
   line-height: 1.5;
   padding-top: 4px;
@@ -98,7 +98,7 @@
 }
 
 .header__link--underline::after {
-  background: white;
+  background: var(--persimmon);
   bottom: 20px;
   content: "";
   height: 1px;
@@ -143,7 +143,7 @@
   top: 20%;
   bottom: 20%;
   width: 2px;
-  background-color: rgba(255, 255, 255, 0.3);
+  background-color: var(--line);
 }
 
 /* ハンバーガーメニューがアクティブの時は縦線を非表示 */

@@ -1,27 +1,52 @@
+.link { display: block; height: 100%; }
 .lessonCard {
-  min-height: 12rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  height: 100%;
+  min-height: 300px;
+  padding: 34px 32px;
+  border-top: 1px solid var(--ink);
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  transition: background .25s ease, transform .25s ease;
 }
-
-.lessonCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px -5px rgba(0, 0, 0, 0.1),
-    0 4px 10px -2px rgba(0, 0, 0, 0.05);
+.link:hover .lessonCard {
+  background: var(--paper);
+  transform: translateY(-4px);
 }
-
+.meta {
+  display: flex;
+  justify-content: space-between;
+  color: var(--persimmon);
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .18em;
+}
+.meta time { color: var(--muted); letter-spacing: .04em; }
 .title {
-  font-size: 1.25rem;
+  margin: 42px 0 16px;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
   font-weight: 600;
-  color: #111827;
-  margin-bottom: 0.5rem;
+  line-height: 1.55;
+  letter-spacing: .03em;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-
 .description {
-  color: #6b7280;
-  line-height: 1.5;
+  margin: 0;
+  color: var(--ink-soft);
+  line-height: 1.9;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
-
-.content {
-  color: #374151;
-  line-height: 1.6;
+.readMore {
+  margin-top: auto;
+  padding-top: 36px;
+  font-weight: 700;
+  letter-spacing: .04em;
 }
+.link:hover .readMore { color: var(--sea); }
