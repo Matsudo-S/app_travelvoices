@@ -2,6 +2,7 @@
 
 import React, { useRef } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { Swiper, SwiperSlide } from 'swiper/react'
 import { Autoplay, Pagination, Navigation } from 'swiper/modules'
 import 'swiper/css'
@@ -11,6 +12,7 @@ import styles from './mv.module.css'
 import shinjiko from '../../../assets/images/mv/mv_shinjiko_shimane.jpg'
 import izumotaisha from '../../../assets/images/mv/mv_izumotaisha_shimane.jpg'
 import otaruCanal from '../../../assets/images/mv/mv_otatuundga_hokkaido.jpg'
+import matsueCastle from '../../../assets/images/mv/mv_matsuejo_shimane.jpg'
 
 const MV = () => {
   const swiperRef = useRef<{ swiper: any } | null>(null)
@@ -30,6 +32,12 @@ const MV = () => {
       description: '島根県'
     },
     {
+      src: matsueCastle.src,
+      alt: '松江城',
+      title: '松江城',
+      description: '島根県'
+    },
+    {
       src: shinjiko.src,
       alt: '宍道湖',
       title: '宍道湖',
@@ -38,7 +46,7 @@ const MV = () => {
   ]
 
   // ループ用にスライドを複製（slidesPerView: 1.5で安定したループのため）
-  const duplicatedImages = [...images, ...images, ...images]
+  const duplicatedImages = [...images, ...images]
 
   const handleSlideClick = (title: string, description: string) => {
     const params = new URLSearchParams()
@@ -64,7 +72,7 @@ const MV = () => {
         }}
         navigation={true}
         className="mv-swiper"
-        initialSlide={3}
+        initialSlide={0}
         breakpoints={{
           320: {
             slidesPerView: 1,
@@ -86,18 +94,34 @@ const MV = () => {
                 loading="lazy"
               />
               <div className={styles.slide__overlay}>
-                <div 
+                <button
+                  type="button"
                   className={styles.slide__text}
                   onClick={() => handleSlideClick(image.title, image.description)}
+                  aria-label={`${image.description}・${image.title}の旅記事を探す`}
                 >
-                  <h2 className={styles.slide__title}>{image.title}</h2>
-                  <p className={styles.slide__description}>{image.description}</p>
-                </div>
+                  <span className={styles.slide__eyebrow}>DESTINATION</span>
+                  <span className={styles.slide__title}>{image.title}</span>
+                  <span className={styles.slide__description}>{image.description}の記録を見る →</span>
+                </button>
               </div>
             </div>
           </SwiperSlide>
         ))}
       </Swiper>
+      <div className={styles.heroCopy}>
+        <p className={styles.heroEyebrow}>TRAVEL STORIES, BY REAL TRAVELERS</p>
+        <h1 className={styles.heroTitle}>あなたの旅には、<br />きっと意味がある。</h1>
+        <p className={styles.heroLead}>
+          行ったからこそ書ける、宿・食・移動・費用のリアルな記録。
+          無料で読み、有料で深く知り、好きな旅人を継続して応援できます。
+        </p>
+        <div className={styles.heroActions}>
+          <Link href="/search" className={styles.heroPrimary}>旅の記録を読む</Link>
+          <Link href="/create-post" className={styles.heroSecondary}>自分の旅を投稿する</Link>
+        </div>
+        <p className={styles.heroNote}>無料記事 ・ 作者が価格を決める有料記事 ・ サブスクリプション</p>
+      </div>
     </section>
   )
 }

@@ -1,23 +1,25 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Shippori_Mincho, Zen_Kaku_Gothic_New } from "next/font/google";
 import "./styles/css/reset.css";
 import "./styles/css/base.css";
 import "./styles/css/global.css";
 import AuthProvider from "./components/AuthProvider";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const serif = Shippori_Mincho({
+  variable: "--font-serif",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const sans = Zen_Kaku_Gothic_New({
+  variable: "--font-sans",
   subsets: ["latin"],
+  weight: ["400", "500", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "travelvoices",
-  description: "あなたの旅は、きっと意味がある",
+  title: "travelvoices | あなたの旅には、きっと意味がある",
+  description: "行った人の実体験から、次の旅を決められる場所。旅の記録を無料・有料・サブスクで読み、投稿できます。",
 };
 
 export default function RootLayout({
@@ -28,7 +30,7 @@ export default function RootLayout({
   return (
     <html lang="ja">
       <body
-        className={`${geistSans.variable} ${geistMono.variable}`}
+        className={`${serif.variable} ${sans.variable}`}
       >
         <AuthProvider />
         {children}

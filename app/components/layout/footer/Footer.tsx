@@ -55,7 +55,7 @@ const Footer = () => {
               <div className={styles.footer__icon}>
                 <FontAwesomeIcon icon={faGift} />
               </div>
-              <span>（案）初回ログインから2週間無料キャンペーン中</span>
+              <span>あなたの旅には、きっと意味がある。</span>
             </div>
           </div>
         </div>
@@ -93,7 +93,6 @@ const Footer = () => {
               <h3 className={styles.footer__sectionTitle}>アカウント</h3>
               <ul className={styles.footer__links}>
                 <li><Link href="/mypage" className={styles.footer__mypageLink}>マイページ</Link></li>
-                <li><Link href="/404" className={styles.footer__errorLink}>404ページ（確認用。あとで消す）</Link></li>
               </ul>
             </div>
 
@@ -128,7 +127,7 @@ const Footer = () => {
       <div className={styles.footer__bottom}>
         <div className={styles.footer__bottomContent}>
           <div className={styles.footer__copyright}>
-            <p>Copyright&nbsp;&copy;&nbsp;2025&nbsp;Travel Voices | このサイトは日本の消費者を対象としています。</p>
+            <p>Copyright&nbsp;&copy;&nbsp;2026&nbsp;Travel Voices | このサイトは日本の消費者を対象としています。</p>
             <p>詳細については、<Link href="/privacy" className={styles.footer__privacyLink}>プライバシーポリシー</Link>をご覧ください。</p>
           </div>
           <div className={styles.footer__bottomLinks}>

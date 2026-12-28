@@ -11,7 +11,7 @@ const FVAnimation = () => {
     // Check if this is the first visit
     const hasVisited = sessionStorage.getItem('hasVisited')
     
-    if (!hasVisited) {
+    if (!hasVisited && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // First visit - show FV animation
       setIsVisible(true)
       sessionStorage.setItem('hasVisited', 'true')
@@ -19,15 +19,15 @@ const FVAnimation = () => {
       // Start animation sequence
       const timer1 = setTimeout(() => {
         setAnimationPhase('text')
-      }, 1000) // Doors open for 1 second
+      }, 650)
       
       const timer2 = setTimeout(() => {
         setAnimationPhase('fadeout')
-      }, 2500) // Text shows for 1.5 seconds
+      }, 1750)
       
       const timer3 = setTimeout(() => {
         setIsVisible(false)
-      }, 4500) // Total animation duration: 4.5 seconds
+      }, 2600)
       
       return () => {
         clearTimeout(timer1)

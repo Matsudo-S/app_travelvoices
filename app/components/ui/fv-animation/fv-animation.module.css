@@ -6,7 +6,7 @@
   width: 100vw;
   height: 100vh;
   z-index: 9999;
-  background: #000;
+  background: var(--paper);
   overflow: hidden;
 }
 
@@ -97,8 +97,8 @@
 
 .mainText {
   font-size: clamp(24px, 5vw, 36px);
-  font-weight: 600;
-  color: #fff;
+  font-family: var(--font-display); font-weight: 600;
+  color: var(--ink);
   margin: 0;
   line-height: 1.6;
   letter-spacing: 0.05em;
