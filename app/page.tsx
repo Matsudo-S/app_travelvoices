@@ -21,13 +21,13 @@ const themes = [
   { label: "一人旅", category: "1_1人" },
   { label: "カップル", category: "5_カップル" },
   { label: "食べ歩き", category: "13_食べ歩き" },
-  { label: "メジャースポット", category: "15_メジャースポット" },
-  { label: "マイナースポット", category: "16_マイナースポット" },
+  { label: "定番スポット", category: "15_メジャースポット" },
+  { label: "穴場スポット", category: "16_マイナースポット" },
   { label: "節約旅", category: "17_節約" },
-  { label: "ゆったり", category: "18_ゆったり" },
+  { label: "ゆったり旅", category: "18_ゆったり" },
   { label: "贅沢旅行", category: "19_贅沢旅行" },
-  { label: "車なし", category: "20_車なし" },
-  { label: "レンタカー", category: "22_レンタカー" },
+  { label: "車なし旅", category: "20_車なし" },
+  { label: "レンタカー旅", category: "22_レンタカー" },
 ];
 
 export default async function Home() {
@@ -38,18 +38,18 @@ export default async function Home() {
       <MV />
       <Reveal><section className={styles.values} aria-label="travelvoicesの特徴">
         <div className={styles.valuesInner}>
-          <div className={styles.value}><strong>実体験ベース</strong><span>ガイドブックにない本音と失敗談</span></div>
-          <div className={styles.value}><strong>費用まで公開</strong><span>宿・移動・食にかかったリアル</span></div>
-          <div className={styles.value}><strong>読み方を選べる</strong><span>無料・有料・サブスクに対応</span></div>
-          <div className={styles.value}><strong>価格は作者が決める</strong><span>旅の記録を、収入に変えられる</span></div>
+          <div className={styles.value}><strong>実体験をもとに</strong><span>ガイドブックにはない、良かった点も失敗談も</span></div>
+          <div className={styles.value}><strong>かかった費用まで</strong><span>宿・移動・食事の実際の金額</span></div>
+          <div className={styles.value}><strong>読み方を選べる</strong><span>無料・有料・月額プランに対応</span></div>
+          <div className={styles.value}><strong>価格は作者が決める</strong><span>旅の記録を収入につなげられる</span></div>
         </div>
       </section></Reveal>
       <Reveal><section className={styles.section}>
         <div className={styles.sectionHead}>
           <div>
             <p className={styles.eyebrow}>DISCOVER</p>
-            <h2 className={styles.sectionTitle}>旅のスタイルから、<br />先輩を探す。</h2>
-            <p className={styles.sectionLead}>行き先が決まっていなくても大丈夫。誰と、どんなふうに旅したいかから、似た旅をした人の記録に出会えます。</p>
+            <h2 className={styles.sectionTitle}>旅のスタイルから、<br />記事を探す。</h2>
+            <p className={styles.sectionLead}>行き先が決まっていなくても大丈夫です。誰と、どのように旅したいかを選ぶと、似た旅をした人の記録が見つかります。</p>
           </div>
           <Link href="/search" className={styles.textLink}>すべての記事を探す →</Link>
         </div>
@@ -65,7 +65,7 @@ export default async function Home() {
             <div>
               <p className={styles.eyebrow}>NEW STORIES</p>
               <h2 className={styles.sectionTitle}>新しい旅の記録</h2>
-              <p className={styles.sectionLead}>次の旅のヒントは、実際にその道を歩いた人の言葉の中にあります。</p>
+              <p className={styles.sectionLead}>次の旅のヒントは、実際に訪れた人の記録の中にあります。</p>
             </div>
             <Link href="/search" className={styles.textLink}>記事一覧へ →</Link>
           </div>
@@ -75,8 +75,8 @@ export default async function Home() {
             </div>
           ) : (
             <div className={styles.empty}>
-              <h3 className={styles.emptyTitle}>最初の旅の記録を、ここに。</h3>
-              <p className={styles.emptyText}>あなたの旅程、かかった費用、忘れられない景色が、誰かの旅の決め手になります。</p>
+              <h3 className={styles.emptyTitle}>最初の旅の記録を投稿してみませんか。</h3>
+              <p className={styles.emptyText}>旅程やかかった費用、忘れられない景色は、次に旅する人の参考になります。</p>
               <Link href="/create-post" className={styles.primaryButton}>自分の旅を投稿する</Link>
             </div>
           )}
@@ -89,22 +89,22 @@ export default async function Home() {
             <div>
               <p className={styles.eyebrow}>FOR CREATORS</p>
               <h2 className={styles.sectionTitle}>旅の記録を、<br />収入に変えよう。</h2>
-              <p className={styles.sectionLead}>無料で読者と出会い、有料記事で深い情報を届け、サブスクリプションで継続的に応援してもらえます。価格は、あなた自身で決められます。</p>
+              <p className={styles.sectionLead}>無料記事で読者と出会い、有料記事では詳しい情報を届けられます。月額サブスクリプションなら、読者から継続的な応援も受けられます。有料記事の価格は、作者自身が決められます。</p>
             </div>
-            <Link href="/price" className={styles.textLink}>料金・収益化を見る →</Link>
+            <Link href="/price" className={styles.textLink}>料金と収益の仕組みを見る →</Link>
           </div>
           <div className={styles.planGrid}>
-            <article className={styles.plan}><span className={styles.planNumber}>01 / FREE</span><h3>無料記事</h3><p>旅の概要や写真を公開して、読者と出会うための入口。まずは気軽に、あなたの旅を届けられます。</p><Link href="/create-post">無料で投稿する →</Link></article>
-            <article className={styles.plan}><span className={styles.planNumber}>02 / PAID</span><h3>有料記事</h3><p>全行程、実際にかかった費用、予約のコツを販売。導入部分だけを無料公開することもできます。</p><Link href="/create-post">有料記事を作る →</Link></article>
-            <article className={styles.plan}><span className={styles.planNumber}>03 / SUBSCRIPTION</span><h3>サブスクリプション</h3><p>月額プランを作り、限定記事や旅の裏側を届ける。好きな旅人を、継続して応援できる仕組みです。</p><Link href="/price">サブスクを始める →</Link></article>
+            <article className={styles.plan}><span className={styles.planNumber}>01 / FREE</span><h3>無料記事</h3><p>旅の概要や写真を無料で公開できます。まずは気軽に投稿して、読者にあなたの旅を知ってもらいましょう。</p><Link href="/create-post">無料で投稿する →</Link></article>
+            <article className={styles.plan}><span className={styles.planNumber}>02 / PAID</span><h3>有料記事</h3><p>旅程や実際にかかった費用、予約のポイントなど、詳しい情報を有料で公開できます。冒頭だけを無料で読める形にもできます。</p><Link href="/create-post">有料記事を作る →</Link></article>
+            <article className={styles.plan}><span className={styles.planNumber}>03 / SUBSCRIPTION</span><h3>サブスクリプション</h3><p>月額プランを用意して、限定記事や旅の裏側を届けられます。読者は、好きな作者を継続して応援できます。</p><Link href="/price">月額プランを作る →</Link></article>
           </div>
-          <p className={styles.creatorNote}>投稿は3ステップ。写真と記録を書き、公開方法を選び、価格を設定するだけです。</p>
+          <p className={styles.creatorNote}>投稿は3つのステップです。記録を書き、公開方法を選び、必要に応じて価格を設定します。</p>
         </div>
       </section></Reveal>
       <Reveal><section className={styles.final}>
         <p className={styles.eyebrow}>BEGIN YOUR JOURNEY</p>
         <h2 className={styles.finalTitle}><span>あなたの旅には、</span><span>きっと意味がある。</span></h2>
-        <p className={styles.finalText}>読むだけでも、書くだけでも。あなたの旅が、ここで誰かとつながります。</p>
+        <p className={styles.finalText}>読むだけでも、投稿するだけでも大丈夫です。あなたの旅の記録が、誰かの次の旅につながります。</p>
         <div className={styles.finalActions}>
           <Link href="/search" className={styles.primaryButton}>旅の記録を探す</Link>
           <Link href="/create-post" className={styles.secondaryButton}>自分の旅を投稿する</Link>

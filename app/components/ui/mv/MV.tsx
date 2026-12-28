@@ -141,14 +141,14 @@ const MV = () => {
           <span>きっと意味がある。</span>
         </h1>
         <p className={styles.heroLead}>
-          行ったからこそ書ける、宿・食・移動・費用のリアルな記録。
-          無料で読み、有料で深く知り、好きな旅人を継続して応援できます。
+          実際に旅した人が書く、宿・食事・移動・費用の記録です。
+          無料記事で出会い、有料記事で詳しく知り、月額プランで作者を応援できます。
         </p>
         <div className={styles.heroActions}>
           <Link href="/search" className={styles.heroPrimary}>旅の記録を読む</Link>
           <Link href="/create-post" className={styles.heroSecondary}>自分の旅を投稿する</Link>
         </div>
-        <p className={styles.heroNote}>無料記事 ・ 作者が価格を決める有料記事 ・ サブスクリプション</p>
+        <p className={styles.heroNote}>無料記事 ／ 作者が価格を決める有料記事 ／ 月額サブスクリプション</p>
       </div>
     </section>
     </>
