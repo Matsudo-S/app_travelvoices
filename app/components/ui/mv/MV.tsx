@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { Swiper, SwiperSlide } from 'swiper/react'
@@ -16,7 +16,25 @@ import matsueCastle from '../../../assets/images/mv/mv_matsuejo_shimane.jpg'
 
 const MV = () => {
   const swiperRef = useRef<{ swiper: any } | null>(null)
+  const introRef = useRef<HTMLElement | null>(null)
+  const [introVisible, setIntroVisible] = useState(false)
   const router = useRouter()
+
+  useEffect(() => {
+    const element = introRef.current
+    if (!element) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setIntroVisible(true)
+          observer.disconnect()
+        }
+      },
+      { threshold: 0.25 }
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
 
   const images = [
     {
@@ -56,6 +74,7 @@ const MV = () => {
   }
 
   return (
+    <>
     <section className={styles.mv}>
       <Swiper
         ref={swiperRef}
@@ -109,9 +128,18 @@ const MV = () => {
           </SwiperSlide>
         ))}
       </Swiper>
+    </section>
+    <section
+      ref={introRef}
+      className={`${styles.intro} ${introVisible ? styles.introVisible : ''}`}
+      aria-label="travelvoicesについて"
+    >
       <div className={styles.heroCopy}>
         <p className={styles.heroEyebrow}>TRAVEL STORIES, BY REAL TRAVELERS</p>
-        <h1 className={styles.heroTitle}>あなたの旅には、<br />きっと意味がある。</h1>
+        <h1 className={styles.heroTitle}>
+          <span>あなたの旅には、</span>
+          <span>きっと意味がある。</span>
+        </h1>
         <p className={styles.heroLead}>
           行ったからこそ書ける、宿・食・移動・費用のリアルな記録。
           無料で読み、有料で深く知り、好きな旅人を継続して応援できます。
@@ -123,6 +151,7 @@ const MV = () => {
         <p className={styles.heroNote}>無料記事 ・ 作者が価格を決める有料記事 ・ サブスクリプション</p>
       </div>
     </section>
+    </>
   )
 }
 

@@ -102,7 +102,7 @@ export default async function Home() {
       </section>
       <section className={styles.final}>
         <p className={styles.eyebrow}>BEGIN YOUR JOURNEY</p>
-        <h2 className={styles.finalTitle}>あなたの旅には、<br />きっと意味がある。</h2>
+        <h2 className={styles.finalTitle}><span>あなたの旅には、</span><span>きっと意味がある。</span></h2>
         <p className={styles.finalText}>読むだけでも、書くだけでも。あなたの旅が、ここで誰かとつながります。</p>
         <div className={styles.finalActions}>
           <Link href="/search" className={styles.primaryButton}>旅の記録を探す</Link>

@@ -175,6 +175,8 @@
   line-height: 1.4;
   letter-spacing: .035em;
 }
+.finalTitle span { display: block; white-space: nowrap; }
+@media (max-width: 768px) { .finalTitle { font-size: clamp(1.9rem, 10vw, 3rem); letter-spacing: .02em; } }
 .finalText { margin: 24px auto 0; max-width: 38em; color: var(--ink-soft); }
 .finalActions {
   display: flex;
