@@ -244,6 +244,6 @@
   .heroLead { margin-top: 18px; font-size: .92rem; line-height: 1.85; }
   .heroActions { margin-top: 24px; }
   .heroPrimary, .heroSecondary { min-height: 50px; padding: 0 20px; font-size: .9rem; }
-  .slide__text { margin: 0 18px calc(28px + env(safe-area-inset-bottom)) 0; padding: 13px 16px; max-width: calc(100vw - 36px); }
+  .slide__text { margin: 0 84px calc(28px + env(safe-area-inset-bottom)) 0; padding: 13px 16px; max-width: calc(100vw - 102px); }
   .mv :global(.swiper-button-prev), .mv :global(.swiper-button-next) { display: none; }
 }
