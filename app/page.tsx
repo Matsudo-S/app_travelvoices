@@ -4,6 +4,7 @@ import MV from "./components/ui/mv/MV";
 import Layout from "./components/layout/Layout";
 import HomePrefectureSection from "./components/ui/home-prefecture-section/HomePrefectureSection";
 import FVAnimation from "./components/ui/fv-animation/FVAnimation";
+import Reveal from "./components/ui/reveal/Reveal";
 import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
 import { Database } from "./lib/database.types";
@@ -35,15 +36,15 @@ export default async function Home() {
     <Layout>
       <FVAnimation />
       <MV />
-      <section className={styles.values} aria-label="travelvoicesの特徴">
+      <Reveal><section className={styles.values} aria-label="travelvoicesの特徴">
         <div className={styles.valuesInner}>
           <div className={styles.value}><strong>実体験ベース</strong><span>ガイドブックにない本音と失敗談</span></div>
           <div className={styles.value}><strong>費用まで公開</strong><span>宿・移動・食にかかったリアル</span></div>
           <div className={styles.value}><strong>読み方を選べる</strong><span>無料・有料・サブスクに対応</span></div>
           <div className={styles.value}><strong>価格は作者が決める</strong><span>旅の記録を、収入に変えられる</span></div>
         </div>
-      </section>
-      <section className={styles.section}>
+      </section></Reveal>
+      <Reveal><section className={styles.section}>
         <div className={styles.sectionHead}>
           <div>
             <p className={styles.eyebrow}>DISCOVER</p>
@@ -57,8 +58,8 @@ export default async function Home() {
             <Link key={theme.category} href={`/search?category=${encodeURIComponent(theme.category)}`} className={styles.theme}>{theme.label}</Link>
           ))}
         </div>
-      </section>
-      <section className={styles.stories}>
+      </section></Reveal>
+      <Reveal><section className={styles.stories}>
         <div className={styles.section}>
           <div className={styles.sectionHead}>
             <div>
@@ -80,9 +81,9 @@ export default async function Home() {
             </div>
           )}
         </div>
-      </section>
-      <HomePrefectureSection />
-      <section className={styles.creator}>
+      </section></Reveal>
+      <Reveal><HomePrefectureSection /></Reveal>
+      <Reveal><section className={styles.creator}>
         <div className={styles.creatorInner}>
           <div className={styles.sectionHead}>
             <div>
@@ -99,8 +100,8 @@ export default async function Home() {
           </div>
           <p className={styles.creatorNote}>投稿は3ステップ。写真と記録を書き、公開方法を選び、価格を設定するだけです。</p>
         </div>
-      </section>
-      <section className={styles.final}>
+      </section></Reveal>
+      <Reveal><section className={styles.final}>
         <p className={styles.eyebrow}>BEGIN YOUR JOURNEY</p>
         <h2 className={styles.finalTitle}><span>あなたの旅には、</span><span>きっと意味がある。</span></h2>
         <p className={styles.finalText}>読むだけでも、書くだけでも。あなたの旅が、ここで誰かとつながります。</p>
@@ -108,7 +109,7 @@ export default async function Home() {
           <Link href="/search" className={styles.primaryButton}>旅の記録を探す</Link>
           <Link href="/create-post" className={styles.secondaryButton}>自分の旅を投稿する</Link>
         </div>
-      </section>
+      </section></Reveal>
     </Layout>
   );
 }

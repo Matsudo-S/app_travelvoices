@@ -3,6 +3,7 @@
   position: relative;
   width: 100%;
   height: calc(100vh - 80px);
+  height: calc(100svh - 80px);
   overflow: hidden;
   margin: 0;
   padding: 0;
@@ -16,6 +17,7 @@
 
 .mv :global(.swiper-slide) {
   height: calc(100vh - 80px);
+  height: calc(100svh - 80px);
   position: relative;
   opacity: 1;
   z-index: 1;
@@ -62,6 +64,7 @@
   position: relative;
   width: 100%;
   height: calc(100vh - 80px);
+  height: calc(100svh - 80px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -130,15 +133,18 @@
 @media (min-width: 768px) {
   .mv {
     height: calc(100vh - 90px);
+  height: calc(100svh - 90px);
     margin-top: 90px;
   }
 
   .mv :global(.swiper-slide) {
     height: calc(100vh - 90px);
+  height: calc(100svh - 90px);
   }
 
   .slide__content {
     height: calc(100vh - 90px);
+  height: calc(100svh - 90px);
   }
 }
 
@@ -146,15 +152,18 @@
 @media (max-width: 768px) {
   .mv {
     height: calc(100vh - 80px);
+  height: calc(100svh - 80px);
     margin-top: 80px;
   }
 
   .mv :global(.swiper-slide) {
     height: calc(100vh - 80px);
+  height: calc(100svh - 80px);
   }
 
   .slide__content {
     height: calc(100vh - 80px);
+  height: calc(100svh - 80px);
   }
 
   .slide__text {
@@ -235,6 +244,6 @@
   .heroLead { margin-top: 18px; font-size: .92rem; line-height: 1.85; }
   .heroActions { margin-top: 24px; }
   .heroPrimary, .heroSecondary { min-height: 50px; padding: 0 20px; font-size: .9rem; }
-  .slide__text { margin: 0 18px 22px 0; padding: 13px 16px; }
+  .slide__text { margin: 0 18px calc(28px + env(safe-area-inset-bottom)) 0; padding: 13px 16px; max-width: calc(100vw - 36px); }
   .mv :global(.swiper-button-prev), .mv :global(.swiper-button-next) { display: none; }
 }
