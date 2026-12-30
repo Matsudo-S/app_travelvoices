@@ -40,9 +40,6 @@ body {
 
 ::selection { background: #d9e7df; color: var(--sea-deep); }
 :focus-visible { outline: 2px solid var(--persimmon); outline-offset: 3px; }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
-}
 
 /* コードフォント設定 */
 code {

@@ -11,7 +11,7 @@ const FVAnimation = () => {
     // Check if this is the first visit
     const hasVisited = sessionStorage.getItem('hasVisited')
     
-    if (!hasVisited && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (!hasVisited) {
       // First visit - show FV animation
       setIsVisible(true)
       sessionStorage.setItem('hasVisited', 'true')
