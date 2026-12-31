@@ -14,3 +14,6 @@ create unique index if not exists profiles_stripe_connect_account_unique
 
 -- これらの列は公開selectの対象にしない（列単位grantに追加しない）。
 -- 読み書きはサーバー側（service role）からのみ行う。
+
+-- PostgRESTのスキーマキャッシュを更新する（列追加直後の認識漏れ防止）
+notify pgrst, 'reload schema';

@@ -10,7 +10,7 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: 'unauthorized' }, { status: 401 })
   const stripe = getStripe()
   const state = stripe
-    ? await refreshConnectState(stripe, user.id)
+    ? await refreshConnectState(stripe, user.id).catch(() => getConnectState(user.id))
     : await getConnectState(user.id)
   return NextResponse.json({ status: deriveConnectStatus(state) })
 }
