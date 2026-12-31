@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server'
 import ProfileEditor from './ProfileEditor'
 import MyPageShell from './MyPageShell'
 import SubscriptionSection, { MySubscription } from './SubscriptionSection'
+import { getPlatformMembership } from '@/lib/subscription-server'
 
 const MyPage = async () => {
   const supabase = await createClient()
@@ -73,6 +74,8 @@ const MyPage = async () => {
     .eq('author_id', user.id)
     .in('status', ['active', 'trialing'])
 
+  const membership = await getPlatformMembership(supabase, user.id)
+
   const { data: purchaseRows } = await supabase
     .from('purchases')
     .select('post_id, amount, created_at')
@@ -100,6 +103,7 @@ const MyPage = async () => {
             subscriptionPrice={profile?.subscription_price ?? null}
             subscriberCount={subscriberCount ?? 0}
             subscriptions={mySubscriptions}
+            membership={membership}
           />
           )} profileEditor={(
           <section className={styles.section}>

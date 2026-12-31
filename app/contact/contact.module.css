@@ -1,0 +1,30 @@
+.page { padding: 120px 20px 80px; min-height: 100vh; background: #f7f3ec; color: #1d2421; }
+.container { max-width: 800px; margin: 0 auto; }
+.title { font-size: 2.5rem; margin: 0 0 2rem; letter-spacing: 0.04em; }
+.card { background: #fffdf8; padding: 2rem; border-radius: 16px; border: 1px solid #e3ddd2; }
+.field { margin-bottom: 1.5rem; }
+.label { display: block; margin-bottom: 0.5rem; font-weight: 700; }
+.required { color: #b35f30; }
+.input, .textarea {
+  width: 100%; box-sizing: border-box; min-height: 52px;
+  padding: 0.9rem 1rem; font: inherit; font-size: 16px; color: #1d2421;
+  border: 2px solid #e3ddd2; border-radius: 12px; background: #fff; outline: none;
+}
+.input:focus, .textarea:focus { border-color: #0e5a5a; box-shadow: 0 0 0 3px rgba(14, 90, 90, 0.18); }
+.textarea { resize: vertical; line-height: 1.7; }
+.selectWrap { position: relative; }
+.selectWrap select { appearance: none; -webkit-appearance: none; padding-right: 48px; cursor: pointer; }
+.selectChevron { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: #0e5a5a; font-size: 0.85rem; pointer-events: none; }
+.agreeLabel { display: flex; align-items: center; gap: 0.6rem; min-height: 48px; cursor: pointer; line-height: 1.7; color: #3d4741; margin-bottom: 1.5rem; }
+.agreeLabel input { width: 22px; height: 22px; flex: 0 0 auto; accent-color: #0e5a5a; }
+.agreeLink { color: #0e5a5a; font-weight: 600; padding: 4px 0; }
+.submitWrap { text-align: center; }
+.submitButton { min-height: 56px; padding: 1rem 3.5rem; border: 2px solid #c96f3b; border-radius: 999px; background: #c96f3b; color: #fffdf8; font: inherit; font-size: 1.1rem; font-weight: 700; cursor: pointer; }
+.submitButton:hover:not(:disabled) { background: #b35f30; border-color: #b35f30; }
+.submitButton:disabled { opacity: 0.6; cursor: default; }
+@media (max-width: 640px) {
+  .page { padding: 104px 16px 64px; }
+  .title { font-size: 2rem; }
+  .card { padding: 1.5rem 1.25rem; }
+  .submitButton { width: 100%; padding: 1rem; }
+}
