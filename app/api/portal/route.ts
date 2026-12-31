@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
+import { createClient } from '@/lib/supabase/server'
 import initStripe from "stripe";
 
 export async function GET(
   req: NextRequest,
 ) {
-  const supabase = createServerComponentClient({ cookies });
+  const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
 

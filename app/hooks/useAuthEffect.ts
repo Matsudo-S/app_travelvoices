@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/lib/supabase/client'
 
 // グローバルなフラグで重複実行を防止
 let globalHasCreatedStripeCustomer = false
@@ -7,7 +7,7 @@ let globalIsProcessing = false
 let effectCallCount = 0
 
 export const useAuthEffect = () => {
-  const supabase = createClientComponentClient()
+  const supabase = createClient()
   const effectId = useRef(++effectCallCount)
   const hasCreatedStripeCustomer = useRef(false)
 

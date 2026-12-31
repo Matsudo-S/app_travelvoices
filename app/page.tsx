@@ -5,13 +5,12 @@ import Layout from "./components/layout/Layout";
 import HomePrefectureSection from "./components/ui/home-prefecture-section/HomePrefectureSection";
 import FVAnimation from "./components/ui/fv-animation/FVAnimation";
 import Reveal from "./components/ui/reveal/Reveal";
-import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
+import { createClient } from '@/lib/supabase/server'
 import { Database } from "./lib/database.types";
 import styles from "./home.module.css";
 
 const getAllLessons = async (): Promise<Database["public"]["Tables"]["lesson"]["Row"][]> => {
-  const supabase = createServerComponentClient<Database>({ cookies });
+  const supabase = await createClient();
   const { data: lessons } = await supabase.from("lesson").select("*").order("created_at", { ascending: false }).limit(6);
   return lessons ?? [];
 };

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useRef, useMemo } from 'react'
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/lib/supabase/client'
 import Image from 'next/image'
 import styles from './mypage.module.css'
 import { useToast } from '@/hooks/useToast'
@@ -17,7 +17,7 @@ interface ProfileEditorProps {
 }
 
 const ProfileEditor = ({ userId, displayName, email, avatarUrl }: ProfileEditorProps) => {
-  const supabase = useMemo(() => createClientComponentClient<Database>(), [])
+  const supabase = useMemo(() => createClient(), [])
   const { toast, showToast } = useToast()
   const [name, setName] = useState(displayName)
   const [avatar, setAvatar] = useState(avatarUrl)
