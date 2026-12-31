@@ -100,6 +100,8 @@ export async function refreshConnectState(
     chargesEnabled: account.charges_enabled ?? false,
     payoutsEnabled: account.payouts_enabled ?? false,
     detailsSubmitted: account.details_submitted ?? false,
+    requirementsCurrentlyDue: account.requirements?.currently_due ?? null,
+    requirementsDisabledReason: account.requirements?.disabled_reason ?? null,
   }
 }
 
