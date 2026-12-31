@@ -6,13 +6,16 @@ import HomePrefectureSection from "./components/ui/home-prefecture-section/HomeP
 import FVAnimation from "./components/ui/fv-animation/FVAnimation";
 import Reveal from "./components/ui/reveal/Reveal";
 import { createClient } from '@/lib/supabase/server'
+import { fetchAuthors } from '@/lib/authors'
 import { Database } from "./lib/database.types";
 import styles from "./home.module.css";
 
 const getAllLessons = async () => {
   const supabase = await createClient();
-  const { data: posts } = await supabase.from("post").select("id, title, description, price, created_at").order("created_at", { ascending: false }).limit(6);
-  return posts ?? [];
+  const { data: posts } = await supabase.from("post").select("id, title, description, price, created_at, author_id").order("created_at", { ascending: false }).limit(6);
+  const lessons = posts ?? [];
+  const authors = await fetchAuthors(supabase, lessons.map((post) => post.author_id));
+  return { lessons, authors };
 };
 
 const themes = [
@@ -30,7 +33,7 @@ const themes = [
 ];
 
 export default async function Home() {
-  const lessons = await getAllLessons();
+  const { lessons, authors } = await getAllLessons();
   return (
     <Layout>
       <FVAnimation />
@@ -70,7 +73,10 @@ export default async function Home() {
           </div>
           {lessons.length > 0 ? (
             <div className={styles.storyGrid}>
-              {lessons.map((lesson, index) => <LessonCard key={lesson.id} lesson={lesson} index={index} />)}
+              {lessons.map((lesson, index) => (
+                <LessonCard key={lesson.id} lesson={lesson} index={index}
+                  author={lesson.author_id ? authors.get(lesson.author_id) ?? null : null} />
+              ))}
             </div>
           ) : (
             <div className={styles.empty}>

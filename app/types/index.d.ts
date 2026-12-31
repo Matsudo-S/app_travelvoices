@@ -34,6 +34,7 @@ export interface Lesson {
   created_at?: string;
   updated_at?: string;
   price?: number;
+  author_id?: string | null;
 }
 
 // ユーザーの型定義

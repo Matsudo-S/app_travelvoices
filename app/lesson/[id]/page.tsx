@@ -12,6 +12,7 @@ import {
   routeMapUrl,
   spotMapUrl,
 } from '@/lib/post-content'
+import MarkdownBody from '../../components/ui/markdown-body/MarkdownBody'
 import BuyButton from './BuyButton'
 import PurchaseToast from './PurchaseToast'
 import styles from './lesson-detail.module.css'
@@ -222,7 +223,7 @@ export default async function LessonDetailPage({
                 <section className={styles.section}>
                   <h2 className={styles.sectionTitle}>旅の記録</h2>
                   <div className={styles.body}>
-                    {content.body.split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
+                    <MarkdownBody>{content.body}</MarkdownBody>
                   </div>
                 </section>
               )}

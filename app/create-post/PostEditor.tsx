@@ -8,6 +8,19 @@ import { formatNights, formatYearMonth, type ItineraryDay, type Spot } from '@/l
 import { useToast } from '@/hooks/useToast'
 import Toast from '@/components/ui/toast/toast'
 import LoginButton from '@/components/ui/login-button/LoginButton'
+import MarkdownBody from '@/components/ui/markdown-body/MarkdownBody'
+import { applyMarkdown, type MarkdownAction } from '@/lib/markdown-insert'
+
+const TOOLBAR: { action: MarkdownAction; label: string; title: string }[] = [
+  { action: 'heading1', label: '見出し大', title: '大きな見出しを入れる' },
+  { action: 'heading2', label: '見出し中', title: '中くらいの見出しを入れる' },
+  { action: 'bold', label: '太字', title: '選んだ文字を太字にする' },
+  { action: 'list', label: '箇条書き', title: '箇条書きにする' },
+  { action: 'orderedList', label: '番号リスト', title: '番号付きリストにする' },
+  { action: 'quote', label: '引用', title: '引用にする' },
+  { action: 'link', label: 'リンク', title: 'リンクを入れる' },
+  { action: 'divider', label: '区切り線', title: '区切り線を入れる' },
+]
 import styles from './create-post.module.css'
 
 const MAX_IMAGES = 10
@@ -17,6 +30,7 @@ export default function PostEditor() {
   const router = useRouter()
   const { toast, showToast } = useToast()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const bodyRef = useRef<HTMLTextAreaElement | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
   const [checked, setChecked] = useState(false)
   const [title, setTitle] = useState('')
@@ -33,6 +47,7 @@ export default function PostEditor() {
   const [images, setImages] = useState<File[]>([])
   const [saving, setSaving] = useState(false)
   const [preview, setPreview] = useState(false)
+  const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write')
 
   useEffect(() => {
     createClient().auth.getUser().then(({ data }) => {
@@ -49,6 +64,18 @@ export default function PostEditor() {
         <LoginButton />
       </div>
     )
+  }
+
+  const insertMarkdown = (action: MarkdownAction) => {
+    const textarea = bodyRef.current
+    const start = textarea?.selectionStart ?? body.length
+    const end = textarea?.selectionEnd ?? body.length
+    const edit = applyMarkdown(body, start, end, action)
+    setBody(edit.text)
+    requestAnimationFrame(() => {
+      textarea?.focus()
+      textarea?.setSelectionRange(edit.selectionStart, edit.selectionEnd)
+    })
   }
 
   const onPickImages = (files: FileList | null) => {
@@ -249,12 +276,46 @@ export default function PostEditor() {
           placeholder="例: 120000（家族3人の合計など）" />
       </label>
 
-      <label className={styles.field}>
-        <span className={styles.label}>本文</span>
-        <textarea className={styles.textarea} rows={14} value={body}
-          onChange={(e) => setBody(e.target.value)}
-          placeholder="旅の感想、良かった点も失敗談も書いてみましょう" />
-      </label>
+      <div className={styles.field}>
+        <span className={styles.label}>本文（Markdownで書けます）</span>
+        <div className={styles.bodyTabs} role="tablist" aria-label="本文の表示切替">
+          <button type="button" role="tab" aria-selected={bodyTab === 'write'}
+            className={bodyTab === 'write' ? styles.bodyTabActive : styles.bodyTab}
+            onClick={() => setBodyTab('write')}>書く</button>
+          <button type="button" role="tab" aria-selected={bodyTab === 'preview'}
+            className={bodyTab === 'preview' ? styles.bodyTabActive : styles.bodyTab}
+            onClick={() => setBodyTab('preview')}>プレビュー</button>
+        </div>
+        {bodyTab === 'write' ? (
+          <>
+            <div className={styles.toolbar} aria-label="装飾ボタン">
+              {TOOLBAR.map((item) => (
+                <button key={item.action} type="button" className={styles.toolbarButton}
+                  title={item.title} aria-label={item.title}
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={() => insertMarkdown(item.action)}>
+                  {item.label}
+                </button>
+              ))}
+            </div>
+            <textarea ref={bodyRef} className={styles.textarea} rows={14} value={body}
+              onChange={(e) => setBody(e.target.value)}
+              placeholder={'旅の感想、良かった点も失敗談も書いてみましょう。\n上のボタンで見出しや箇条書きも入れられます。'}
+              aria-label="本文" />
+            <span className={styles.note}>
+              見出しや箇条書きは上のボタンで入れられます。Markdownが分かる方は直接書いても大丈夫です。
+            </span>
+          </>
+        ) : (
+          <div className={styles.bodyPreview}>
+            {body.trim() ? (
+              <MarkdownBody>{body}</MarkdownBody>
+            ) : (
+              <p className={styles.note}>本文を書くと、ここに表示のイメージが出ます。</p>
+            )}
+          </div>
+        )}
+      </div>
       <label className={styles.field}>
         <span className={styles.label}>価格</span>
         <select className={styles.select} value={price}
@@ -287,7 +348,7 @@ export default function PostEditor() {
             <p className={styles.previewPaywall}>行程・スポット・画像・本文は購入した人だけに表示されます。</p>
           ) : (
             <div className={styles.previewBody}>
-              {body.split(/\n{2,}/).filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}
+              <MarkdownBody>{body}</MarkdownBody>
             </div>
           )}
         </article>

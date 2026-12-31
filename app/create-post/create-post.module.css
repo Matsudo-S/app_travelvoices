@@ -34,3 +34,35 @@
 .imageName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; color: var(--ink-soft); }
 .previewList { margin: 16px 0; padding-left: 1.2em; line-height: 1.9; }
 @media (max-width: 640px) { .row3 { grid-template-columns: 1fr; } .submit { width: 100%; } }
+
+.bodyTabs { display: flex; gap: 8px; }
+.bodyTab, .bodyTabActive {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bodyTab { border: 1px solid var(--line); background: #fff; color: var(--ink-soft); }
+.bodyTabActive { border: 1px solid var(--sea); background: var(--sea); color: #fff; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; }
+.toolbarButton {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: .9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.toolbarButton:hover { border-color: var(--sea); color: var(--sea); }
+.bodyPreview {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  padding: 20px;
+  min-height: 200px;
+}

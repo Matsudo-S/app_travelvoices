@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Layout from '../components/layout/Layout'
 import LessonCard from '../components/ui/lesson-card/lesson-card'
 import { createClient } from '@/lib/supabase/server'
+import { fetchAuthors } from '@/lib/authors'
 import styles from './search.module.css'
 
 export default async function SearchPage({
@@ -14,13 +15,14 @@ export default async function SearchPage({
   const supabase = await createClient()
   let query = supabase
     .from('post')
-    .select('id, title, description, price, created_at')
+    .select('id, title, description, price, created_at, author_id')
     .order('created_at', { ascending: false })
     .limit(50)
   if (keyword) {
     query = query.or(`title.ilike.%${keyword}%,description.ilike.%${keyword}%`)
   }
   const { data: posts } = await query
+  const authors = await fetchAuthors(supabase, (posts ?? []).map((post) => post.author_id))
 
   return (
     <Layout>
@@ -35,7 +37,10 @@ export default async function SearchPage({
           </form>
           {posts && posts.length > 0 ? (
             <div className={styles.grid}>
-              {posts.map((post, i) => <LessonCard key={post.id} lesson={post} index={i} />)}
+              {posts.map((post, i) => (
+                <LessonCard key={post.id} lesson={post} index={i}
+                  author={post.author_id ? authors.get(post.author_id) ?? null : null} />
+              ))}
             </div>
           ) : (
             <div className={styles.empty}>
