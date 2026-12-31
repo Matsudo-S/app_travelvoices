@@ -145,3 +145,11 @@
 .chipWrap { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-soft); font-size: .92rem; cursor: pointer; }
 .chipOn { background: var(--sea); border-color: var(--sea); color: #fff; font-weight: 600; }
+
+/* 行程などコンパクトなMarkdownエディタ */
+.compactTextarea { height: 220px; }
+.compactPreview { height: 220px; }
+@media (max-width: 860px) {
+  .compactTextarea { height: 180px; }
+  .compactPreview { height: 180px; }
+}

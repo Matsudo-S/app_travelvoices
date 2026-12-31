@@ -9,20 +9,10 @@ import { useToast } from '@/hooks/useToast'
 import Toast from '@/components/ui/toast/toast'
 import LoginButton from '@/components/ui/login-button/LoginButton'
 import MarkdownBody from '@/components/ui/markdown-body/MarkdownBody'
-import { applyMarkdown, type MarkdownAction } from '@/lib/markdown-insert'
+import MarkdownEditor from './MarkdownEditor'
 import { CATEGORIES, PREFECTURES } from '@/lib/constants'
 import { categoryLabel, normalizeCategories } from '@/lib/categories'
 
-const TOOLBAR: { action: MarkdownAction; label: string; title: string }[] = [
-  { action: 'heading1', label: '見出し大', title: '大きな見出しを入れる' },
-  { action: 'heading2', label: '見出し中', title: '中くらいの見出しを入れる' },
-  { action: 'bold', label: '太字', title: '選んだ文字を太字にする' },
-  { action: 'list', label: '箇条書き', title: '箇条書きにする' },
-  { action: 'orderedList', label: '番号リスト', title: '番号付きリストにする' },
-  { action: 'quote', label: '引用', title: '引用にする' },
-  { action: 'link', label: 'リンク', title: 'リンクを入れる' },
-  { action: 'divider', label: '区切り線', title: '区切り線を入れる' },
-]
 import RouteMapSection from './components/route-map/RouteMapSection'
 import type { Location, RouteSegment, SegmentDuration } from './components/route-map/types'
 import styles from './create-post.module.css'
@@ -38,7 +28,6 @@ export default function PostEditor() {
   const router = useRouter()
   const { toast, showToast } = useToast()
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const bodyRef = useRef<HTMLTextAreaElement | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
   const [checked, setChecked] = useState(false)
   const [title, setTitle] = useState('')
@@ -108,18 +97,6 @@ export default function PostEditor() {
       durationEdited: patch.durationText !== undefined ? true : prev.durationEdited,
     }
     setRouteSpots((list) => list.map((sp) => (sp.id === id ? { ...sp, ...patch } : sp)))
-  }
-
-  const insertMarkdown = (action: MarkdownAction) => {
-    const textarea = bodyRef.current
-    const start = textarea?.selectionStart ?? body.length
-    const end = textarea?.selectionEnd ?? body.length
-    const edit = applyMarkdown(body, start, end, action)
-    setBody(edit.text)
-    requestAnimationFrame(() => {
-      textarea?.focus()
-      textarea?.setSelectionRange(edit.selectionStart, edit.selectionEnd)
-    })
   }
 
   const onPickImages = (files: FileList | null) => {
@@ -262,40 +239,16 @@ export default function PostEditor() {
 
       <div className={`${styles.field} ${styles.bodyField}`}>
         <span className={styles.label}>記事本文（ここに旅の記録を書きます・Markdown可）</span>
-        <div className={styles.bodyEditor}>
-          <div className={styles.bodyWrite}>
-            <div className={styles.toolbar} aria-label="装飾ボタン">
-              {TOOLBAR.map((item) => (
-                <button key={item.action} type="button" className={styles.toolbarButton}
-                  title={item.title} aria-label={item.title}
-                  onMouseDown={(e) => e.preventDefault()}
-                  onClick={() => insertMarkdown(item.action)}>
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <textarea ref={bodyRef} className={`${styles.textarea} ${styles.bodyTextarea}`} value={body}
-              onChange={(e) => setBody(e.target.value)}
-              placeholder={'旅の感想、良かった点も失敗談も書いてみましょう。\n上のボタンで見出しや箇条書きも入れられます。'}
-              aria-label="本文" />
-            <span className={styles.note}>
-              見出しや箇条書きは上のボタンで入れられます。Markdownが分かる方は直接書いても大丈夫です。
-            </span>
-          </div>
-          <div className={styles.bodyPreviewPane}>
-            <span className={styles.bodyPreviewLabel}>プレビュー</span>
-            <div className={styles.bodyPreview} aria-label="本文プレビュー">
-              {body.trim() ? (
-                <MarkdownBody>{body}</MarkdownBody>
-              ) : (
-                <p className={styles.bodyPreviewEmpty}>本文を書くと、ここに表示のイメージが出ます。</p>
-              )}
-            </div>
-          </div>
-        </div>
+        <MarkdownEditor value={body} onChange={setBody} ariaLabel="本文"
+          previewAriaLabel="本文プレビュー"
+          emptyText="本文を書くと、ここに表示のイメージが出ます。"
+          placeholder={'旅の感想、良かった点も失敗談も書いてみましょう。\n上のボタンで見出しや箇条書きも入れられます。'} />
+        <span className={styles.note}>
+          見出しや箇条書きは上のボタンで入れられます。Markdownが分かる方は直接書いても大丈夫です。
+        </span>
       </div>
-      <div className={styles.field}>
-        <span className={styles.label}>行程</span>
+      <div className={`${styles.field} ${styles.bodyField}`}>
+        <span className={styles.label}>行程（各日の内容もMarkdownで書けます）</span>
         {itinerary.map((day, i) => (
           <div key={i} className={styles.subCard}>
             <div className={styles.inlineRow}>
@@ -307,9 +260,12 @@ export default function PostEditor() {
                   onClick={() => setItinerary(itinerary.filter((_, j) => j !== i))}>削除</button>
               )}
             </div>
-            <textarea className={styles.textarea} rows={3} value={day.detail}
-              onChange={(e) => setItinerary(itinerary.map((v, j) => (j === i ? { ...v, detail: e.target.value } : v)))}
-              placeholder="その日の動き、移動手段、かかった時間など" />
+            <MarkdownEditor compact value={day.detail}
+              onChange={(value) => setItinerary(itinerary.map((v, j) => (j === i ? { ...v, detail: value } : v)))}
+              ariaLabel={`${i + 1}日目の行程の内容`}
+              previewAriaLabel={`${i + 1}日目の行程プレビュー`}
+              emptyText="その日の内容を書くと、ここに表示のイメージが出ます。"
+              placeholder={'その日の動き、移動手段、かかった時間など。\n上のボタンで見出しや箇条書きも入れられます。'} />
           </div>
         ))}
         <button type="button" className={styles.addButton}

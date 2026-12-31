@@ -56,3 +56,14 @@ describe('PostEditor 訪問履歴と本文', () => {
     expect(duration).toHaveValue('車で約40分（渋滞）')
   })
 })
+
+describe('PostEditor 行程Markdown', () => {
+  it('行程の内容もMarkdownで書けてプレビューが同時に更新される', async () => {
+    render(<PostEditor />)
+    const detail = await screen.findByLabelText('1日目の行程の内容')
+    expect(screen.getByLabelText('1日目の行程プレビュー')).toBeInTheDocument()
+    fireEvent.change(detail, { target: { value: '## 午前\n- 川平湾\n- 市街地' } })
+    expect(screen.getByRole('heading', { name: '午前' })).toBeInTheDocument()
+    expect(screen.getByText('川平湾')).toBeInTheDocument()
+  })
+})

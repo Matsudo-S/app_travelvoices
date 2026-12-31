@@ -197,7 +197,7 @@ export default async function LessonDetailPage({
                     {content.itinerary.map((day, i) => (
                       <li key={i} className={styles.timelineItem}>
                         <p className={styles.timelineTitle}>{day.title || `${i + 1}日目`}</p>
-                        {day.detail && <p className={styles.timelineDetail}>{day.detail}</p>}
+                        {day.detail && <div className={styles.timelineDetail}><MarkdownBody>{day.detail}</MarkdownBody></div>}
                       </li>
                     ))}
                   </ol>
