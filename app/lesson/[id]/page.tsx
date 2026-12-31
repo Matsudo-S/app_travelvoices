@@ -3,7 +3,9 @@ import { notFound } from 'next/navigation'
 import Layout from '../../components/layout/Layout'
 import { createClient } from '@/lib/supabase/server'
 import { getStripe } from '@/lib/stripe'
-import { formatPrice } from '@/lib/price'
+import { formatPrice, isValidSubscriptionPrice } from '@/lib/price'
+import SubscribeButton from '@/components/ui/subscribe-button/SubscribeButton'
+import { handleSubscribeReturn, isSubscribedTo } from '@/lib/subscription-server'
 import {
   formatNights,
   formatYearMonth,
@@ -24,10 +26,10 @@ export default async function LessonDetailPage({
   searchParams,
 }: {
   params: Promise<{ id: string }>
-  searchParams: Promise<{ purchase?: string; session_id?: string }>
+  searchParams: Promise<{ purchase?: string; subscribe?: string; session_id?: string }>
 }) {
   const { id } = await params
-  const { purchase, session_id } = await searchParams
+  const { purchase, subscribe, session_id } = await searchParams
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -111,12 +113,23 @@ export default async function LessonDetailPage({
   const canRead = content.can_read
   const isAuthor = !!user && post.author_id === user.id
 
+  await handleSubscribeReturn(subscribe, session_id, user?.id)
+
   let authorName = ''
+  let authorSubscriptionPrice: number | null = null
   if (post.author_id) {
     const { data: profile } = await supabase
-      .from('profiles').select('display_name').eq('user_id', post.author_id).maybeSingle()
-    authorName = profile?.display_name ?? ''
+      .from('profiles').select('display_name, subscription_price').eq('user_id', post.author_id).maybeSingle()
+    if (profile) {
+      authorName = profile.display_name ?? ''
+      authorSubscriptionPrice = profile.subscription_price ?? null
+    } else {
+      const { data: fallback } = await supabase
+        .from('profiles').select('display_name').eq('user_id', post.author_id).maybeSingle()
+      authorName = fallback?.display_name ?? ''
+    }
   }
+  const subscribed = await isSubscribedTo(supabase, user?.id, post.author_id)
 
   const summaryItems = [
     { label: '旅行時期', value: formatYearMonth(post.travel_year_month) },
@@ -250,12 +263,24 @@ export default async function LessonDetailPage({
               )}
             </>
           ) : (
-            <BuyButton postId={String(post.id)} price={post.price} loggedIn={!!user} />
+            <>
+              <BuyButton postId={String(post.id)} price={post.price} loggedIn={!!user} />
+              {post.author_id && authorSubscriptionPrice && isValidSubscriptionPrice(authorSubscriptionPrice) && (
+                <SubscribeButton
+                  authorId={post.author_id}
+                  price={authorSubscriptionPrice}
+                  loggedIn={!!user}
+                  isOwn={isAuthor}
+                  isSubscribed={subscribed}
+                  returnPath={`/lesson/${post.id}`}
+                />
+              )}
+            </>
           )}
 
           <CommentsRatings postId={String(post.id)} authorId={post.author_id} />
         </article>
-        <PurchaseToast status={purchase} />
+        <PurchaseToast status={purchase ?? (subscribe === 'success' ? 'subscribe-success' : subscribe === 'cancel' ? 'subscribe-cancel' : undefined)} />
       </main>
     </Layout>
   )

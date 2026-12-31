@@ -4,6 +4,7 @@ import styles from './mypage.module.css'
 import { createClient } from '@/lib/supabase/server'
 import ProfileEditor from './ProfileEditor'
 import MyPageShell from './MyPageShell'
+import SubscriptionSection, { MySubscription } from './SubscriptionSection'
 
 const MyPage = async () => {
   const supabase = await createClient()
@@ -32,11 +33,45 @@ const MyPage = async () => {
     )
   }
 
-  const { data: profile } = await supabase
+  let { data: profile } = await supabase
     .from('profiles')
-    .select('user_id, display_name, avatar_url, bio')
+    .select('user_id, display_name, avatar_url, bio, subscription_price')
     .eq('user_id', user.id)
     .maybeSingle()
+  if (!profile) {
+    const fallback = await supabase
+      .from('profiles')
+      .select('user_id, display_name, avatar_url, bio')
+      .eq('user_id', user.id)
+      .maybeSingle()
+    profile = fallback.data ? { ...fallback.data, subscription_price: null } : null
+  }
+
+  const { data: subscriptionRows } = await supabase
+    .from('subscriptions')
+    .select('id, author_id, price, status, current_period_end, cancel_at_period_end')
+    .eq('subscriber_id', user.id)
+    .in('status', ['active', 'trialing'])
+    .order('created_at', { ascending: false })
+  const mySubscriptions: MySubscription[] = []
+  for (const row of subscriptionRows ?? []) {
+    const { data: authorProfile } = await supabase
+      .from('profiles').select('display_name').eq('user_id', row.author_id).maybeSingle()
+    mySubscriptions.push({
+      id: row.id,
+      authorId: row.author_id,
+      authorName: authorProfile?.display_name || '表示名未設定',
+      price: row.price,
+      status: row.status,
+      currentPeriodEnd: row.current_period_end,
+      cancelAtPeriodEnd: row.cancel_at_period_end ?? false,
+    })
+  }
+  const { count: subscriberCount } = await supabase
+    .from('subscriptions')
+    .select('id', { count: 'exact', head: true })
+    .eq('author_id', user.id)
+    .in('status', ['active', 'trialing'])
 
   const { data: purchaseRows } = await supabase
     .from('purchases')
@@ -59,7 +94,14 @@ const MyPage = async () => {
       <div className={styles.pageWrapper}>
         <div className={styles.pageContainer}>
           <h1 className={styles.pageTitle}>マイページ</h1>
-          <MyPageShell purchases={purchasedPosts} profileEditor={(
+          <MyPageShell purchases={purchasedPosts} subscriptionSection={(
+          <SubscriptionSection
+            userId={user.id}
+            subscriptionPrice={profile?.subscription_price ?? null}
+            subscriberCount={subscriberCount ?? 0}
+            subscriptions={mySubscriptions}
+          />
+          )} profileEditor={(
           <section className={styles.section}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>プロフィール</h2>

@@ -13,7 +13,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-export default function MyPageShell({ profileEditor, purchases = [] }: { profileEditor: ReactNode; purchases?: { id: string; title: string; amount: number }[] }) {
+export default function MyPageShell({ profileEditor, subscriptionSection, purchases = [] }: { profileEditor: ReactNode; subscriptionSection?: ReactNode; purchases?: { id: string; title: string; amount: number }[] }) {
   const [tab, setTab] = useState<TabId>('profile')
 
   return (
@@ -36,20 +36,7 @@ export default function MyPageShell({ profileEditor, purchases = [] }: { profile
       <div className={styles.shellMain}>
         {tab === 'profile' && profileEditor}
 
-        {tab === 'subscription' && (
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>サブスクリプション</h2>
-              <p className={styles.sectionNote}>
-                作者を応援する月額プランの契約状況が、ここで確認できるようになります。
-              </p>
-            </div>
-            <div className={styles.emptyState}>
-              <p>契約状況の表示は準備中です。</p>
-              <Link href="/price" className={styles.emptyLink}>料金プランを見る</Link>
-            </div>
-          </section>
-        )}
+        {tab === 'subscription' && subscriptionSection}
 
         {tab === 'purchases' && (
           <section className={styles.section}>
