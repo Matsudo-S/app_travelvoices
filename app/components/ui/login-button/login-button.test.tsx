@@ -37,7 +37,11 @@ describe('LoginButton', () => {
     await waitFor(() => expect(signInWithOtp).toHaveBeenCalled())
     expect(signInWithOtp.mock.calls[0][0]).toMatchObject({
       email: 'user@example.com',
-      options: { shouldCreateUser: true },
+      options: {
+        shouldCreateUser: true,
+        // SupabaseのRedirect URLsと完全一致させるためクエリなし
+        emailRedirectTo: `${window.location.origin}/auth/callback`,
+      },
     })
     expect(await screen.findByText('ログインリンクを送信しました')).toBeInTheDocument()
   })
