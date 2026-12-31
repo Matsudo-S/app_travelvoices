@@ -7,7 +7,7 @@ import { getFollowCounts } from '@/lib/follows'
 import SubscribeButton from '@/components/ui/subscribe-button/SubscribeButton'
 import PurchaseToast from '../../lesson/[id]/PurchaseToast'
 import { handleSubscribeReturn, isSubscribedTo } from '@/lib/subscription-server'
-import { isValidSubscriptionPrice } from '@/lib/price'
+import { isSubscribablePrice } from '@/lib/price'
 
 export default async function PublicProfilePage({
   params,
@@ -61,7 +61,7 @@ export default async function PublicProfilePage({
             <span><strong>{counts.followers}</strong> フォロワー</span>
           </p>
           <FollowButton targetUserId={userId} />
-          {subscriptionPrice && isValidSubscriptionPrice(subscriptionPrice) && (
+          {subscriptionPrice && isSubscribablePrice(subscriptionPrice) && (
             <SubscribeButton
               authorId={userId}
               price={subscriptionPrice}

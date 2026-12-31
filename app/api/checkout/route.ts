@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getStripe } from '@/lib/stripe'
-import { isValidPrice } from '@/lib/price'
+import { isPurchasablePrice } from '@/lib/price'
 
 export async function POST(req: NextRequest) {
   const stripe = getStripe()
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     .select('id, title, price, author_id')
     .eq('id', postId)
     .maybeSingle()
-  if (!post || !isValidPrice(post.price) || post.price === 0) {
+  if (!post || !isPurchasablePrice(post.price)) {
     return NextResponse.json({ error: 'not purchasable' }, { status: 400 })
   }
   if (post.author_id === user.id) {

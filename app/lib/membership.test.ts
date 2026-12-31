@@ -1,9 +1,9 @@
 import { isPlatformMembershipMetadata, isMembershipActive, PREMIUM_MEMBERSHIP_PRICE } from './membership'
 
 describe('platform membership', () => {
-  it('有料会員は月額5000円で個人サブスク上限3000円より上', () => {
-    expect(PREMIUM_MEMBERSHIP_PRICE).toBe(5000)
-    expect(PREMIUM_MEMBERSHIP_PRICE).toBeGreaterThan(3000)
+  it('有料会員は月額1980円で作者サブスク上限1000円より上', () => {
+    expect(PREMIUM_MEMBERSHIP_PRICE).toBe(1980)
+    expect(PREMIUM_MEMBERSHIP_PRICE).toBeGreaterThan(1000)
   })
   it('metadataで作者サブスクと区別できる', () => {
     expect(isPlatformMembershipMetadata({ kind: 'platform_membership', user_id: 'u1' })).toBe(true)

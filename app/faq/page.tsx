@@ -11,7 +11,7 @@ export default function FAQPage() {
             <div style={{ marginBottom: '2rem' }}>
               <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#2a2a2a' }}>Q. 無料会員と有料会員の違いは何ですか？</h2>
               <p style={{ fontSize: '1.1rem', lineHeight: '1.8', color: '#555', paddingLeft: '1rem' }}>
-                A. 無料会員は基本記事の閲覧が可能ですが、月額¥5,000の有料会員では全記事の閲覧、プレミアム記事の閲覧、記事の投稿・販売機能が利用できます。
+                A. 無料会員は基本記事の閲覧が可能ですが、月額¥1,980の有料会員では全記事の閲覧、プレミアム記事の閲覧、記事の投稿・販売機能が利用できます。
               </p>
             </div>
 
@@ -25,14 +25,14 @@ export default function FAQPage() {
             <div style={{ marginBottom: '2rem' }}>
               <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#2a2a2a' }}>Q. 記事の投稿・販売は誰でもできますか？</h2>
               <p style={{ fontSize: '1.1rem', lineHeight: '1.8', color: '#555', paddingLeft: '1rem' }}>
-                A. 有料会員の方であれば、誰でも記事の投稿・販売が可能です。記事の価格は¥100〜¥5,000の範囲で設定できます。
+                A. 有料会員の方であれば、誰でも記事の投稿・販売が可能です。記事の価格は無料、または¥50〜¥500の範囲で50円刻みに設定できます。作者の月額プランは¥100〜¥1,000の範囲で50円刻みに設定できます。
               </p>
             </div>
 
             <div style={{ marginBottom: '2rem' }}>
               <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#2a2a2a' }}>Q. 手数料はどのくらいかかりますか？</h2>
               <p style={{ fontSize: '1.1rem', lineHeight: '1.8', color: '#555', paddingLeft: '1rem' }}>
-                A. 決済手数料3.6%（Stripe決済の場合）とプラットフォーム手数料10%がかかります。例：¥1,000の記事の場合、手数料合計¥136、投稿者への支払い¥864となります。
+                A. 決済手数料3.6%（Stripe決済の場合）とプラットフォーム手数料10%がかかります。例：¥500の記事の場合、手数料合計¥68、投稿者への支払い¥432となります。
               </p>
             </div>
 

@@ -200,6 +200,9 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
                 onChange={(e) => setPrice(e.target.value)}
               >
                 <option value="">受け付けない</option>
+                {savedPrice && !SUBSCRIPTION_PRICE_OPTIONS.includes(Number(savedPrice)) && (
+                  <option value={savedPrice}>月額{Number(savedPrice).toLocaleString('ja-JP')}円（現在の設定）</option>
+                )}
                 {SUBSCRIPTION_PRICE_OPTIONS.map((option) => (
                   <option key={option} value={option}>月額{option.toLocaleString('ja-JP')}円</option>
                 ))}

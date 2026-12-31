@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation'
 import Layout from '../../components/layout/Layout'
 import { createClient } from '@/lib/supabase/server'
 import { getStripe } from '@/lib/stripe'
-import { formatPrice, isValidSubscriptionPrice } from '@/lib/price'
+import { formatPrice, isSubscribablePrice } from '@/lib/price'
 import SubscribeButton from '@/components/ui/subscribe-button/SubscribeButton'
 import { handleSubscribeReturn, isSubscribedTo } from '@/lib/subscription-server'
 import {
@@ -265,7 +265,7 @@ export default async function LessonDetailPage({
           ) : (
             <>
               <BuyButton postId={String(post.id)} price={post.price} loggedIn={!!user} />
-              {post.author_id && authorSubscriptionPrice && isValidSubscriptionPrice(authorSubscriptionPrice) && (
+              {post.author_id && authorSubscriptionPrice && isSubscribablePrice(authorSubscriptionPrice) && (
                 <SubscribeButton
                   authorId={post.author_id}
                   price={authorSubscriptionPrice}

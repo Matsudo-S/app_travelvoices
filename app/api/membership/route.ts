@@ -4,7 +4,7 @@ import { getStripe } from '@/lib/stripe'
 import { PREMIUM_MEMBERSHIP_PRICE, PLATFORM_MEMBERSHIP_KIND, isMembershipActive } from '@/lib/membership'
 import { getPlatformMembership } from '@/lib/subscription-server'
 
-// 有料会員（月額5000円）への加入Checkoutを開始する
+// 有料会員（月額1980円）への加入Checkoutを開始する
 export async function POST(req: NextRequest) {
   const stripe = getStripe()
   if (!stripe) return NextResponse.json({ error: 'unavailable' }, { status: 503 })

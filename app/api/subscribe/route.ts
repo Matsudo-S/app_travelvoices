@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getStripe } from '@/lib/stripe'
-import { isValidSubscriptionPrice } from '@/lib/price'
+import { isSubscribablePrice } from '@/lib/price'
 
 export async function POST(req: NextRequest) {
   const stripe = getStripe()
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     .eq('user_id', authorId)
     .maybeSingle()
   const price = profile?.subscription_price
-  if (!price || !isValidSubscriptionPrice(price)) {
+  if (!price || !isSubscribablePrice(price)) {
     return NextResponse.json({ error: 'not subscribable' }, { status: 400 })
   }
 
