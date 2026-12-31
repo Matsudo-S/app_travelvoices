@@ -47,7 +47,6 @@ export default function PostEditor() {
   const [images, setImages] = useState<File[]>([])
   const [saving, setSaving] = useState(false)
   const [preview, setPreview] = useState(false)
-  const [bodyTab, setBodyTab] = useState<'write' | 'preview'>('write')
 
   useEffect(() => {
     createClient().auth.getUser().then(({ data }) => {
@@ -276,18 +275,10 @@ export default function PostEditor() {
           placeholder="例: 120000（家族3人の合計など）" />
       </label>
 
-      <div className={styles.field}>
+      <div className={`${styles.field} ${styles.bodyField}`}>
         <span className={styles.label}>本文（Markdownで書けます）</span>
-        <div className={styles.bodyTabs} role="tablist" aria-label="本文の表示切替">
-          <button type="button" role="tab" aria-selected={bodyTab === 'write'}
-            className={bodyTab === 'write' ? styles.bodyTabActive : styles.bodyTab}
-            onClick={() => setBodyTab('write')}>書く</button>
-          <button type="button" role="tab" aria-selected={bodyTab === 'preview'}
-            className={bodyTab === 'preview' ? styles.bodyTabActive : styles.bodyTab}
-            onClick={() => setBodyTab('preview')}>プレビュー</button>
-        </div>
-        {bodyTab === 'write' ? (
-          <>
+        <div className={styles.bodyEditor}>
+          <div className={styles.bodyWrite}>
             <div className={styles.toolbar} aria-label="装飾ボタン">
               {TOOLBAR.map((item) => (
                 <button key={item.action} type="button" className={styles.toolbarButton}
@@ -298,23 +289,25 @@ export default function PostEditor() {
                 </button>
               ))}
             </div>
-            <textarea ref={bodyRef} className={styles.textarea} rows={14} value={body}
+            <textarea ref={bodyRef} className={`${styles.textarea} ${styles.bodyTextarea}`} value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder={'旅の感想、良かった点も失敗談も書いてみましょう。\n上のボタンで見出しや箇条書きも入れられます。'}
               aria-label="本文" />
             <span className={styles.note}>
               見出しや箇条書きは上のボタンで入れられます。Markdownが分かる方は直接書いても大丈夫です。
             </span>
-          </>
-        ) : (
-          <div className={styles.bodyPreview}>
-            {body.trim() ? (
-              <MarkdownBody>{body}</MarkdownBody>
-            ) : (
-              <p className={styles.note}>本文を書くと、ここに表示のイメージが出ます。</p>
-            )}
           </div>
-        )}
+          <div className={styles.bodyPreviewPane}>
+            <span className={styles.bodyPreviewLabel}>プレビュー</span>
+            <div className={styles.bodyPreview} aria-label="本文プレビュー">
+              {body.trim() ? (
+                <MarkdownBody>{body}</MarkdownBody>
+              ) : (
+                <p className={styles.bodyPreviewEmpty}>本文を書くと、ここに表示のイメージが出ます。</p>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
       <label className={styles.field}>
         <span className={styles.label}>価格</span>
