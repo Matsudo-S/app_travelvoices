@@ -1,6 +1,5 @@
 import React from 'react'
-import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
+import { createClient } from '@/lib/supabase/server'
 import { notFound } from "next/navigation";
 import { Database } from '../../lib/database.types';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card/card';
@@ -10,7 +9,7 @@ import styles from './lesson-detail.module.css';
 import { extractYouTubeVideoId } from '../../lib/extractYoutubeVideoId';
 
 // singleをつけると配列でなくオブジェクトとして取得できる
-const getDetailLessonById = async (id: string, supabase: ReturnType<typeof createServerComponentClient<Database>>): Promise<Database['public']['Tables']['lesson']['Row'] | null> => {
+const getDetailLessonById = async (id: string, supabase: Awaited<ReturnType<typeof createClient>>): Promise<Database['public']['Tables']['lesson']['Row'] | null> => {
   const { data: lesson, error } = await supabase
     .from("lesson")
     .select("*")
@@ -24,7 +23,7 @@ const getDetailLessonById = async (id: string, supabase: ReturnType<typeof creat
   return lesson;
 }
 
-const getPremiumContent = async (id: string, supabase: ReturnType<typeof createServerComponentClient<Database>>): Promise<Database['public']['Tables']['premium_content']['Row'] | null> => {
+const getPremiumContent = async (id: string, supabase: Awaited<ReturnType<typeof createClient>>): Promise<Database['public']['Tables']['premium_content']['Row'] | null> => {
   const { data: video, error } = await supabase
     .from("premium_content")
     .select("video_url")
@@ -40,7 +39,7 @@ const getPremiumContent = async (id: string, supabase: ReturnType<typeof createS
 // レッスン詳細ページ paramsを入れることで、idが取得できる
 const LessonDetailPage = async ({ params }: { params: Promise<{ id: string }> }) => {
   const resolvedParams = await params;
-  const supabase = createServerComponentClient<Database>({ cookies });
+  const supabase = await createClient();
   // lesson, awaitを並列処理にする
   const [lesson, video] = await Promise.all([
     await getDetailLessonById(resolvedParams.id, supabase),

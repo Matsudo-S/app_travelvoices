@@ -1,8 +1,7 @@
 import styles from "./pricing.module.css";
 import Stripe from "stripe";
 import { Plan } from "../types";
-import { createServerComponentClient, SupabaseClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
+import { createClient } from '@/lib/supabase/server'
 import { Database } from "../lib/database.types";
 import SubscriptionButton from "@/components/layout/checkout/SubscriptionButton";
 import LoginButton from '@/components/ui/login-button/LoginButton';
@@ -31,7 +30,7 @@ const getAllPlans = async (): Promise<Plan[]> => {
   return sortedPlans;
 }
 
-const getProfileData = async (supabase: SupabaseClient<Database>, userId: string) => {
+const getProfileData = async (supabase: Awaited<ReturnType<typeof createClient>>, userId: string) => {
   const { data: profile } = await supabase
     .from("profile")
     .select("*")
@@ -41,7 +40,7 @@ const getProfileData = async (supabase: SupabaseClient<Database>, userId: string
 }
 
 const PricingPage = async () => {
-  const supabase = createServerComponentClient({ cookies });
+  const supabase = await createClient();
   const { data: { session: userSession } } = await supabase.auth.getSession();
   
   const [profile, plans] = await Promise.all([

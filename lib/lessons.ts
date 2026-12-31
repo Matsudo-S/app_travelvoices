@@ -1,5 +1,4 @@
-import { createServerComponentClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
+import { createClient } from "../app/lib/supabase/server";
 
 // レッスンの型定義
 export interface Lesson {
@@ -12,14 +11,12 @@ export interface Lesson {
 }
 
 // Supabaseクライアントの初期化
-const createSupabaseClient = () => {
-  return createServerComponentClient({ cookies });
-};
+const createSupabaseClient = async () => createClient();
 
 // レッスンを取得する関数（エラーハンドリング付き）
 export const getAllLessons = async (): Promise<Lesson[]> => {
   try {
-    const supabase = createSupabaseClient();
+    const supabase = await createSupabaseClient();
     const { data: lessons, error } = await supabase
       .from("lesson")
       .select("*")
@@ -40,7 +37,7 @@ export const getAllLessons = async (): Promise<Lesson[]> => {
 // 特定のレッスンを取得する関数
 export const getLessonById = async (id: string): Promise<Lesson | null> => {
   try {
-    const supabase = createSupabaseClient();
+    const supabase = await createSupabaseClient();
     const { data: lesson, error } = await supabase
       .from("lesson")
       .select("*")

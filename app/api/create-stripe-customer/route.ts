@@ -1,11 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import initStripe from "stripe";
-import { cookies } from "next/headers";
-import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
+import { createClient } from '@/lib/supabase/server'
 
 export async function POST(req: NextRequest) {
   // stripeとsupabaseの初期化処理
-  const supabase = createRouteHandlerClient({ cookies });
+  const supabase = await createClient();
   const stripe = new initStripe(process.env.STRIPE_SECRET_KEY!);
   
   // リクエストボディの取得

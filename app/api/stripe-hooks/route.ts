@@ -1,10 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { createRouteHandlerClient } from "@supabase/auth-helpers-nextjs";
-import { cookies } from "next/headers";
+import { createClient } from '@/lib/supabase/server'
 import initStripe from "stripe";
 
 export async function POST(req: NextRequest) {
-  const supabase = createRouteHandlerClient({ cookies });
+  const supabase = await createClient();
   const stripe = new initStripe(process.env.STRIPE_SECRET_KEY!);
   const endpointSecret = process.env.STRIPE_SIGNING_SECRET!;
   const signature = req.headers.get("Stripe-Signature");

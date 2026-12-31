@@ -1,13 +1,12 @@
-import { cookies } from 'next/headers'
 import Layout from '../components/layout/Layout'
 import LoginButton from '@/components/ui/login-button/LoginButton'
 import styles from './mypage.module.css'
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/lib/supabase/server'
 import { Database } from '../lib/database.types'
 import ProfileEditor from './ProfileEditor'
 
 const MyPage = async () => {
-  const supabase = createServerComponentClient<Database>({ cookies })
+  const supabase = await createClient()
   const {
     data: { session },
   } = await supabase.auth.getSession()

@@ -1,11 +1,10 @@
 import React from 'react'
-import { createServerComponentClient, SupabaseClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
+import { createClient } from '@/lib/supabase/server'
 import { Database } from '../lib/database.types'
 import styles from './dashboard.module.css'
 import SubscriptionManagementButton from '../components/layout/checkout/SubscriptionManagementButton'
 
-const getProfileData = async (supabase: SupabaseClient<Database>, userId: string) => {
+const getProfileData = async (supabase: Awaited<ReturnType<typeof createClient>>, userId: string) => {
   const { data: profile } = await supabase
     .from("profile")
     .select("*")
@@ -16,7 +15,7 @@ const getProfileData = async (supabase: SupabaseClient<Database>, userId: string
 
 
 const Dashboard = async () => {
-  const supabase = createServerComponentClient({ cookies });
+  const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   const user = data.user;
   const profile = await getProfileData(supabase, user?.id as string);

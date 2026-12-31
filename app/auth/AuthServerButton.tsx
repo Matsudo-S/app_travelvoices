@@ -1,16 +1,11 @@
-import React from 'react'
-import { cookies } from 'next/headers'
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/lib/supabase/server'
 import AuthClientButton from './AuthClientButton'
 
 const AuthServerButton = async () => {
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
 
-  const supabase = createServerComponentClient({ cookies });
-  const { data: { session } } = await supabase.auth.getSession();
-  
-  return (
-    <AuthClientButton session={session} />
-  )
+  return <AuthClientButton initialUserId={user?.id ?? null} />
 }
 
 export default AuthServerButton

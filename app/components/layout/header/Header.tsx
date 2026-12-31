@@ -6,7 +6,7 @@ import styles from './header.module.css'
 import AuthClientButton from '../../../auth/AuthClientButton'
 import Hamburger from '../../ui/hamburger/Hamburger'
 import Drawer from '../../ui/drawer/Drawer'
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/lib/supabase/client'
 import { NavigationItem } from '../../../types/navigation'
 import { footerNavigationItems, footerSocialItems, footerSocialIcons } from '../footer/Footer'
 
@@ -26,12 +26,14 @@ const Header = () => {
   const drawerProfileItems = user ? [profileItem] : []
 
   useEffect(() => {
-    const supabase = createClientComponentClient()
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      setUser(user)
-    }
-    getUser()
+    const supabase = createClient()
+    supabase.auth.getUser().then(({ data }) => setUser(data.user))
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user ?? null)
+    })
+
+    return () => subscription.unsubscribe()
   }, [])
 
   useEffect(() => {
@@ -70,7 +72,7 @@ const Header = () => {
         </Link>
         <div className={styles['header__nav-items']}>
           <div className={styles['header__auth-button']}>
-            <AuthClientButton session={user} />
+            <AuthClientButton initialUserId={user?.id ?? null} />
           </div>
           <Link href="/search" className={`${styles['header__link']} ${styles['header__link--underline']}`}>
             <span>
@@ -96,7 +98,7 @@ const Header = () => {
               <div className={styles['header__item-sub']}>料金プラン</div>
             </span>
           </Link>
-          {user?.session && (
+          {user && (
             <Link href={profileItem.href} className={`${styles['header__link']} ${styles['header__link--underline']}`}>
               <span>
                 <div className={styles['header__item-main']}>{profileItem.mainText}</div>
