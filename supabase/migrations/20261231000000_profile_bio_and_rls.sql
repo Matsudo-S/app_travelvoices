@@ -48,10 +48,10 @@ grant select (user_id, display_name, avatar_url, bio, created_at, updated_at)
   on public.profiles to anon, authenticated;
 
 revoke insert, update, delete on public.profiles from anon;
-grant insert (user_id, email, display_name, avatar_url, bio)
-  on public.profiles to authenticated;
-grant update (email, display_name, avatar_url, bio, updated_at)
-  on public.profiles to authenticated;
+-- 列単位のinsert/update権限ではupsert (insert ... on conflict do update) が
+-- permission deniedになるため、書き込みはテーブル単位で許可する。
+-- 行の保護はRLS (auth.uid() = user_id) が担う。selectは列単位のまま。
+grant insert, update on public.profiles to authenticated;
 
 -- 4. アバター画像バケット（公開読み取り・本人だけ書き込み）
 insert into storage.buckets (id, name, public)
