@@ -28,7 +28,9 @@ interface Props {
 export default function SubscriptionSection({ userId, subscriptionPrice, subscriberCount, subscriptions }: Props) {
   const { toast, showToast } = useToast()
   const [price, setPrice] = useState<string>(subscriptionPrice ? String(subscriptionPrice) : '')
+  const [savedPrice, setSavedPrice] = useState<string>(subscriptionPrice ? String(subscriptionPrice) : '')
   const [saving, setSaving] = useState(false)
+  const isDirty = price !== savedPrice
   const [cancelingId, setCancelingId] = useState<string | null>(null)
   const [rows, setRows] = useState(subscriptions)
 
@@ -49,6 +51,7 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
           .insert({ user_id: userId, subscription_price: value })
         if (insertError) throw insertError
       }
+      setSavedPrice(price)
       showToast('月額プランの価格を保存しました', 'success')
     } catch {
       showToast('価格の保存に失敗しました', 'error')
@@ -117,26 +120,50 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
         </div>
       )}
 
-      <h3 className={styles.subTitle}>自分の月額プラン</h3>
-      <p className={styles.sectionNote}>
-        価格を設定すると、読者が月額で購読できるようになります。現在の購読者は{subscriberCount}人です。
-      </p>
-      <div className={styles.priceSettingRow}>
-        <label className={styles.priceLabel} htmlFor="subscription-price">月額価格</label>
-        <select
-          id="subscription-price"
-          className={styles.priceSelect}
-          value={price}
-          onChange={(e) => setPrice(e.target.value)}
-        >
-          <option value="">受け付けない</option>
-          {SUBSCRIPTION_PRICE_OPTIONS.map((option) => (
-            <option key={option} value={option}>{option.toLocaleString('ja-JP')}円</option>
-          ))}
-        </select>
-        <button type="button" className={styles.savePriceButton} disabled={saving} onClick={savePrice}>
-          {saving ? '保存中…' : '保存する'}
-        </button>
+      <div className={styles.priceSettingCard}>
+        <div className={styles.priceSettingHeader}>
+          <h3 className={styles.priceSettingTitle}>月額価格を設定</h3>
+          <span className={styles.currentPriceBadge}>
+            {savedPrice
+              ? `現在：月額${Number(savedPrice).toLocaleString('ja-JP')}円`
+              : '現在：受け付けていません'}
+          </span>
+        </div>
+        <p className={styles.sectionNote}>
+          購読者が毎月支払う金額です。価格を設定すると、読者が月額で購読して、あなたの有料記事をすべて読めるようになります。「受け付けない」も選べます。現在の購読者は{subscriberCount}人です。
+        </p>
+        <div className={styles.priceSettingRow}>
+          <div className={styles.priceField}>
+            <label className={styles.priceLabel} htmlFor="subscription-price">
+              月額価格を選ぶ
+            </label>
+            <div className={styles.priceSelectWrap}>
+              <select
+                id="subscription-price"
+                className={styles.priceSelect}
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+              >
+                <option value="">受け付けない</option>
+                {SUBSCRIPTION_PRICE_OPTIONS.map((option) => (
+                  <option key={option} value={option}>月額{option.toLocaleString('ja-JP')}円</option>
+                ))}
+              </select>
+              <span className={styles.priceSelectChevron} aria-hidden="true">▼</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className={styles.savePriceButton}
+            disabled={saving || !isDirty}
+            onClick={savePrice}
+          >
+            {saving ? '保存中…' : isDirty ? 'この価格で保存する' : '保存済み'}
+          </button>
+        </div>
+        {isDirty && (
+          <p className={styles.priceDirtyNote}>まだ保存されていません。「この価格で保存する」を押すと反映されます。</p>
+        )}
       </div>
       <Toast message={toast.message} type={toast.type} show={toast.show} />
     </section>
