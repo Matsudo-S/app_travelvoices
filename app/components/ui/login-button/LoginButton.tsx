@@ -34,7 +34,9 @@ const LoginButton = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const callbackUrl = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(window.location.pathname)}`
+  // SupabaseのRedirect URLs許可リストと完全一致させるため、クエリは付けない
+  // （許可リスト外だとSite URL＝localhostへフォールバックしてしまう）
+  const callbackUrl = () => `${window.location.origin}/auth/callback`
 
   const handleGoogleSignIn = async () => {
     if (isProcessing) return
@@ -52,7 +54,7 @@ const LoginButton = () => {
 
     if (error) {
       console.error('[LoginButton] Google sign-in failed', error)
-      setErrorMessage('Googleログインを開始できませんでした。時間をおいてもう一度お試しください。')
+      setErrorMessage(`Googleログインを開始できませんでした（${error.message}）。時間をおいてもう一度お試しください。`)
       setIsProcessing(false)
     }
   }
@@ -83,7 +85,7 @@ const LoginButton = () => {
 
     if (error) {
       console.error('[LoginButton] Email sign-in failed', error)
-      setErrorMessage('ログインリンクを送信できませんでした。メールアドレスを確認して、時間をおいてもう一度お試しください。')
+      setErrorMessage(`ログインリンクを送信できませんでした（${error.message}）。メールアドレスを確認して、時間をおいてもう一度お試しください。`)
       return
     }
 
