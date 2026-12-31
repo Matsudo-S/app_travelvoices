@@ -53,7 +53,11 @@ export default function ProfileMenu({ userId, fallbackName = '', fallbackAvatarU
 
   const handleSignOut = async () => {
     const supabase = createClient()
-    await supabase.auth.signOut()
+    const { error } = await supabase.auth.signOut()
+    if (!error) {
+      // ログアウトでこのメニュー自体が消えるため、トーストは遷移先で表示する
+      sessionStorage.setItem('travelvoices:toast', 'ログアウトしました')
+    }
     setOpen(false)
     router.push('/')
     router.refresh()
