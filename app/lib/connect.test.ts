@@ -30,10 +30,35 @@ describe('deriveConnectStatus', () => {
     expect(deriveConnectStatus(state)).toBe('enabled')
     expect(isConnectEnabled(state)).toBe(true)
   })
-  it('片方だけ有効なら審査中', () => {
+  it('入力済みで片方だけ有効なら審査中（待つだけ）', () => {
     expect(
       deriveConnectStatus({ accountId: 'acct_1', chargesEnabled: true, payoutsEnabled: false, detailsSubmitted: true })
-    ).toBe('pending')
+    ).toBe('reviewing')
+    expect(
+      deriveConnectStatus({
+        accountId: 'acct_1', chargesEnabled: false, payoutsEnabled: false, detailsSubmitted: true,
+        requirementsCurrentlyDue: [], requirementsDisabledReason: 'requirements.pending_verification',
+      })
+    ).toBe('reviewing')
+  })
+  it('未入力なら設定途中', () => {
+    expect(
+      deriveConnectStatus({ accountId: 'acct_1', chargesEnabled: false, payoutsEnabled: false, detailsSubmitted: false })
+    ).toBe('incomplete')
+  })
+  it('入力済みでも追加項目が残っていれば設定途中', () => {
+    expect(
+      deriveConnectStatus({
+        accountId: 'acct_1', chargesEnabled: false, payoutsEnabled: false, detailsSubmitted: true,
+        requirementsCurrentlyDue: ['individual.verification.document'],
+      })
+    ).toBe('incomplete')
+    expect(
+      deriveConnectStatus({
+        accountId: 'acct_1', chargesEnabled: false, payoutsEnabled: false, detailsSubmitted: true,
+        requirementsCurrentlyDue: [], requirementsDisabledReason: 'requirements.past_due',
+      })
+    ).toBe('incomplete')
   })
 })
 

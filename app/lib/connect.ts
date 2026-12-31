@@ -42,19 +42,31 @@ export function missingBusinessProfile(
   return Object.keys(missing).length > 0 ? missing : null
 }
 
-export type ConnectStatus = 'not_started' | 'pending' | 'enabled'
+// incomplete = まだ入力が残っている（作者の操作が必要）
+// reviewing  = 入力済みでStripeの審査待ち（作者は待つだけ）
+export type ConnectStatus = 'not_started' | 'incomplete' | 'reviewing' | 'enabled'
 
 export interface ConnectAccountState {
   accountId: string | null
   chargesEnabled: boolean
   payoutsEnabled: boolean
   detailsSubmitted: boolean
+  // Stripeから取得できた場合のみ。currently_due が残っていれば入力が必要。
+  requirementsCurrentlyDue?: string[] | null
+  requirementsDisabledReason?: string | null
 }
 
 export function deriveConnectStatus(state: ConnectAccountState | null): ConnectStatus {
   if (!state?.accountId) return 'not_started'
   if (state.chargesEnabled && state.payoutsEnabled) return 'enabled'
-  return 'pending'
+  if (!state.detailsSubmitted) return 'incomplete'
+  // 入力は済んでいるが、追加で求められている項目が残っていれば作者の操作が必要。
+  if (state.requirementsCurrentlyDue && state.requirementsCurrentlyDue.length > 0) {
+    return 'incomplete'
+  }
+  const reason = state.requirementsDisabledReason
+  if (reason && reason !== 'requirements.pending_verification') return 'incomplete'
+  return 'reviewing'
 }
 
 export function isConnectEnabled(state: ConnectAccountState | null): boolean {
