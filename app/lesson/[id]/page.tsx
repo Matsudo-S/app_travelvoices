@@ -1,97 +1,93 @@
-import React from 'react'
+import Link from 'next/link'
+import { notFound } from 'next/navigation'
+import Layout from '../../components/layout/Layout'
 import { createClient } from '@/lib/supabase/server'
-import { notFound } from "next/navigation";
-import { Database } from '../../lib/database.types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '../../components/ui/card/card';
-import { YouTubeEmbed } from "@next/third-parties/google";
-import Button from '../../components/ui/button/button';
-import styles from './lesson-detail.module.css';
-import { extractYouTubeVideoId } from '../../lib/extractYoutubeVideoId';
+import { getStripe } from '@/lib/stripe'
+import { formatPrice } from '@/lib/price'
+import BuyButton from './BuyButton'
+import PurchaseToast from './PurchaseToast'
+import styles from './lesson-detail.module.css'
 
-// singleをつけると配列でなくオブジェクトとして取得できる
-const getDetailLessonById = async (id: string, supabase: Awaited<ReturnType<typeof createClient>>): Promise<Database['public']['Tables']['lesson']['Row'] | null> => {
-  const { data: lesson, error } = await supabase
-    .from("lesson")
-    .select("*")
-    .eq("id", Number(id))
-    .single();
+export default async function LessonDetailPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ purchase?: string; session_id?: string }>
+}) {
+  const { id } = await params
+  const { purchase, session_id } = await searchParams
+  const supabase = await createClient()
+  const { data: { user } } = await supabase.auth.getUser()
 
-  if (error || !lesson) {
-    return null;
+  const { data: post } = await supabase
+    .from('post')
+    .select('id, title, description, price, author_id, created_at')
+    .eq('id', id)
+    .maybeSingle()
+  if (!post) notFound()
+
+  // 購入完了で戻ってきた場合、Stripeで支払いを確認して記録する（webhookの保険）
+  if (purchase === 'success' && session_id && user) {
+    const stripe = getStripe()
+    if (stripe) {
+      try {
+        const session = await stripe.checkout.sessions.retrieve(session_id)
+        if (
+          session.payment_status === 'paid' &&
+          session.metadata?.post_id === String(post.id) &&
+          session.metadata?.user_id === user.id
+        ) {
+          await supabase.rpc('record_purchase', {
+            p_post_id: String(post.id),
+            p_session_id: session.id,
+            p_amount: session.amount_total ?? post.price,
+          })
+        }
+      } catch {
+        // webhook側で記録される場合もあるため、画面は壊さない
+      }
+    }
   }
 
-  return lesson;
-}
+  const { data: body } = await supabase.rpc('get_post_body', { p_post_id: String(post.id) })
+  const canRead = typeof body === 'string' && body.length > 0
+  const isAuthor = !!user && post.author_id === user.id
 
-const getPremiumContent = async (id: string, supabase: Awaited<ReturnType<typeof createClient>>): Promise<Database['public']['Tables']['premium_content']['Row'] | null> => {
-  const { data: video, error } = await supabase
-    .from("premium_content")
-    .select("video_url")
-    .eq("id", Number(id))
-    .single();
-
-  if (error || !video) {
-    return null;
-  }
-
-  return video;
-}
-// レッスン詳細ページ paramsを入れることで、idが取得できる
-const LessonDetailPage = async ({ params }: { params: Promise<{ id: string }> }) => {
-  const resolvedParams = await params;
-  const supabase = await createClient();
-  // lesson, awaitを並列処理にする
-  const [lesson, video] = await Promise.all([
-    await getDetailLessonById(resolvedParams.id, supabase),
-    await getPremiumContent(resolvedParams.id, supabase),
-  ]);
-
-  const videoId = video?.video_url ? extractYouTubeVideoId(video.video_url) : null;
-
-  console.log(video);
-  if (!lesson) {
-    notFound();
+  let authorName = ''
+  if (post.author_id) {
+    const { data: profile } = await supabase
+      .from('profiles').select('display_name').eq('user_id', post.author_id).maybeSingle()
+    authorName = profile?.display_name ?? ''
   }
 
   return (
-    <main className={`page-container ${styles['lesson-detail-container']}`}>
-      <div className={styles['lesson-detail-content']}>
-        <div className={styles['back-link']}>
-          <Button href="/" variant="back">
-            ← レッスン一覧に戻る
-          </Button>
-        </div>
-        
-        <Card className={styles['lesson-card']}>
-          <CardHeader>
-            <CardTitle className={styles['lesson-title']}>
-              {lesson?.title}
-            </CardTitle>
-            {video?.video_url && (
-              <CardDescription className={styles['lesson-description']}>
-                {videoId && <YouTubeEmbed videoid={videoId} height={300} />}
-              </CardDescription>
+    <Layout>
+      <main className={styles.page}>
+        <article className={styles.article}>
+          <Link href="/" className={styles.backLink}>← 記事一覧に戻る</Link>
+          <p className={styles.eyebrow}>{post.price > 0 ? `有料記事・${formatPrice(post.price)}` : '無料記事'}</p>
+          <h1 className={styles.title}>{post.title || '無題の旅'}</h1>
+          <p className={styles.meta}>
+            {authorName && <span>{authorName}</span>}
+            {post.created_at && (
+              <time dateTime={post.created_at}>
+                {new Date(post.created_at).toLocaleDateString('ja-JP')}
+              </time>
             )}
-          </CardHeader>
-          <CardContent>
-            <div className={styles['lesson-content']}>
-              <p className={styles['no-content']}>
-                レッスンの内容説明がまだ設定されていません。
-              </p>
+            {isAuthor && <span>あなたの記事です</span>}
+          </p>
+          {post.description && <p className={styles.description}>{post.description}</p>}
+          {canRead ? (
+            <div className={styles.body}>
+              {(body as string).split(/\n{2,}/).map((para, i) => <p key={i}>{para}</p>)}
             </div>
-            
-            <div className={styles['lesson-meta']}>
-              {lesson?.created_at && (
-                <p className={styles['created-date']}>
-                  作成日: {new Date(lesson.created_at).toLocaleDateString('ja-JP')}
-                </p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </main>
-  );
+          ) : (
+            <BuyButton postId={String(post.id)} price={post.price} loggedIn={!!user} />
+          )}
+        </article>
+        <PurchaseToast status={purchase} />
+      </main>
+    </Layout>
+  )
 }
-
-export default LessonDetailPage;

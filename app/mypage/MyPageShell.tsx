@@ -13,7 +13,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id']
 
-export default function MyPageShell({ profileEditor }: { profileEditor: ReactNode }) {
+export default function MyPageShell({ profileEditor, purchases = [] }: { profileEditor: ReactNode; purchases?: { id: string; title: string; amount: number }[] }) {
   const [tab, setTab] = useState<TabId>('profile')
 
   return (
@@ -57,10 +57,21 @@ export default function MyPageShell({ profileEditor }: { profileEditor: ReactNod
               <h2 className={styles.sectionTitle}>購入した記事</h2>
               <p className={styles.sectionNote}>有料記事を購入すると、ここに一覧が表示されます。</p>
             </div>
-            <div className={styles.emptyState}>
-              <p>購入した記事はまだありません。</p>
-              <Link href="/search" className={styles.emptyLink}>記事を探す</Link>
-            </div>
+            {purchases.length > 0 ? (
+              <ul className={styles.purchaseList}>
+                {purchases.map((post) => (
+                  <li key={post.id} className={styles.purchaseItem}>
+                    <Link href={`/lesson/${post.id}`} className={styles.purchaseLink}>{post.title}</Link>
+                    <span className={styles.purchaseAmount}>{post.amount.toLocaleString('ja-JP')}円</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <div className={styles.emptyState}>
+                <p>購入した記事はまだありません。</p>
+                <Link href="/search" className={styles.emptyLink}>記事を探す</Link>
+              </div>
+            )}
           </section>
         )}
 

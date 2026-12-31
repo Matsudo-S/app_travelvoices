@@ -9,10 +9,10 @@ import { createClient } from '@/lib/supabase/server'
 import { Database } from "./lib/database.types";
 import styles from "./home.module.css";
 
-const getAllLessons = async (): Promise<Database["public"]["Tables"]["lesson"]["Row"][]> => {
+const getAllLessons = async () => {
   const supabase = await createClient();
-  const { data: lessons } = await supabase.from("lesson").select("*").order("created_at", { ascending: false }).limit(6);
-  return lessons ?? [];
+  const { data: posts } = await supabase.from("post").select("id, title, description, price, created_at").order("created_at", { ascending: false }).limit(6);
+  return posts ?? [];
 };
 
 const themes = [

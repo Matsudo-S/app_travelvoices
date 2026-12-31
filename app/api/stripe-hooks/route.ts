@@ -1,63 +1,41 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createClient } from '@/lib/supabase/server'
-import initStripe from "stripe";
+import { NextRequest, NextResponse } from 'next/server'
+import { getStripe } from '@/lib/stripe'
+import { createServiceClient } from '@/lib/supabase/service'
 
 export async function POST(req: NextRequest) {
-  const supabase = await createClient();
-  const stripe = new initStripe(process.env.STRIPE_SECRET_KEY!);
-  const endpointSecret = process.env.STRIPE_SIGNING_SECRET!;
-  const signature = req.headers.get("Stripe-Signature");
-  
-  const reqBuffer = Buffer.from(await req.arrayBuffer());
-  let event;
+  const stripe = getStripe()
+  const secret = process.env.STRIPE_SIGNING_SECRET || process.env.STRIPE_WEBHOOK_SECRET
+  if (!stripe || !secret) return NextResponse.json({ error: 'unavailable' }, { status: 503 })
 
+  const signature = req.headers.get('stripe-signature')
+  if (!signature) return NextResponse.json({ error: 'no signature' }, { status: 400 })
+
+  let event
   try {
-    event = stripe.webhooks.constructEvent(reqBuffer, signature!, endpointSecret);
-
-    switch (event.type) {
-      // createするとき
-      case "customer.subscription.created":
-        const subscription = event.data.object;
-        
-        await supabase.from("profile").update({
-          is_subscription: true,
-          // interval: monthly, yearly, etc
-          interval: subscription.items.data[0].plan.interval,
-        }).eq("stripe_customer", event.data.object.customer as string);
-        break;
-      // updateするとき
-      case "customer.subscription.updated":
-        const subscriptionUpdated = event.data.object;
-        
-        // dashboardからユーザーがサブスクリプションを解約するとき、理由をせんたくすると
-        // updateになってしまうので、条件分岐でcanceledにする
-        if (subscriptionUpdated.status === "canceled") {
-          await supabase.from("profile").update({
-            is_subscription: false,
-            interval: null,
-          }).eq("stripe_customer", event.data.object.customer as string);
-        } else {
-          await supabase.from("profile").update({
-            is_subscription: true,
-            interval: subscriptionUpdated.items.data[0].plan.interval,
-          }).eq("stripe_customer", event.data.object.customer as string);
-        }
-        
-        break;
-      // deleteするとき
-      case "customer.subscription.deleted":
-        
-        // データベースからデータを削除
-        await supabase.from("profile").update({
-          is_subscription: false,
-          interval: null,
-        }).eq("stripe_customer", event.data.object.customer as string);
-        break;
-    }
-
-    return NextResponse.json({ received: true });
-  } catch (error: unknown) {
-    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+    event = stripe.webhooks.constructEvent(Buffer.from(await req.arrayBuffer()), signature, secret)
+  } catch {
+    return NextResponse.json({ error: 'invalid signature' }, { status: 401 })
   }
 
+  if (event.type === 'checkout.session.completed') {
+    const session = event.data.object
+    const postId = session.metadata?.post_id
+    const userId = session.metadata?.user_id
+    if (session.payment_status === 'paid' && postId && userId) {
+      const service = createServiceClient()
+      if (service) {
+        // stripe_session_id unique により冪等
+        await service.from('purchases').upsert(
+          {
+            user_id: userId,
+            post_id: postId,
+            stripe_session_id: session.id,
+            amount: session.amount_total ?? 0,
+          },
+          { onConflict: 'stripe_session_id', ignoreDuplicates: true },
+        )
+      }
+    }
+  }
+  return NextResponse.json({ received: true })
 }

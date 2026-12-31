@@ -33,6 +33,7 @@ export interface Lesson {
   content?: string | null;
   created_at?: string;
   updated_at?: string;
+  price?: number;
 }
 
 // ユーザーの型定義

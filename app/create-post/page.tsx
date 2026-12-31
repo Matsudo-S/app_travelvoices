@@ -1,19 +1,18 @@
 import Layout from '../components/layout/Layout'
-import RouteMapSection from './components/route-map/RouteMapSection'
+import PostEditor from './PostEditor'
+import styles from './create-post.module.css'
 
 export default function CreatePostPage() {
   return (
     <Layout>
-      <div style={{ padding: '120px 24px 80px', minHeight: '100vh', backgroundColor: '#f1f5f9' }}>
-        <div style={{ maxWidth: '1120px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '48px' }}>
-          <div>
-            <h1 style={{ fontSize: '2.75rem', margin: 0, color: '#0f172a', fontWeight: 700 }}>記事作成</h1>
-            <p style={{ marginTop: '12px', color: '#475569', fontSize: '1rem' }}>
-              訪問した場所を登録し、ルートを決めて旅の記録を投稿しましょう。
-            </p>
-          </div>
-
-          <RouteMapSection />
+      <div className={styles.page}>
+        <div className={styles.container}>
+          <p className={styles.eyebrow}>CREATE</p>
+          <h1 className={styles.title}>記事作成</h1>
+          <p className={styles.lead}>
+            旅の記録を書き、無料か有料かを選びましょう。有料の場合は50円単位で最大1,000円まで設定できます。
+          </p>
+          <PostEditor />
         </div>
       </div>
     </Layout>

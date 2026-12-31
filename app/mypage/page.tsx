@@ -38,6 +38,18 @@ const MyPage = async () => {
     .eq('user_id', user.id)
     .maybeSingle()
 
+  const { data: purchaseRows } = await supabase
+    .from('purchases')
+    .select('post_id, amount, created_at')
+    .eq('user_id', user.id)
+    .order('created_at', { ascending: false })
+  const purchasedPosts = []
+  for (const row of purchaseRows ?? []) {
+    const { data: post } = await supabase
+      .from('post').select('id, title').eq('id', row.post_id).maybeSingle()
+    if (post) purchasedPosts.push({ id: String(post.id), title: post.title ?? '無題の旅', amount: row.amount })
+  }
+
   const displayName =
     profile?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || ''
   const avatarUrl = profile?.avatar_url || user.user_metadata?.avatar_url || ''
@@ -47,7 +59,7 @@ const MyPage = async () => {
       <div className={styles.pageWrapper}>
         <div className={styles.pageContainer}>
           <h1 className={styles.pageTitle}>マイページ</h1>
-          <MyPageShell profileEditor={(
+          <MyPageShell purchases={purchasedPosts} profileEditor={(
           <section className={styles.section}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>プロフィール</h2>
