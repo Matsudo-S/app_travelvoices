@@ -2,6 +2,7 @@ import {
   CONTACT_TO_EMAIL,
   buildOperatorEmail,
   buildReceiptEmail,
+  normalizeAppPassword,
   sendContactEmails,
 } from './contact-mail'
 
@@ -30,6 +31,12 @@ describe('contact mail', () => {
     expect(mail.subject).toContain('受け付けました')
     expect(mail.text).toContain('控え')
     expect(mail.text).toContain('質問の本文です')
+  })
+  it('アプリパスワードの空白（4文字区切り）を除去する', () => {
+    expect(normalizeAppPassword('abcd efgh ijkl mnop')).toBe('abcdefghijklmnop')
+    expect(normalizeAppPassword(' abcd\tefgh\n')).toBe('abcdefgh')
+    expect(normalizeAppPassword(undefined)).toBe('')
+    expect(normalizeAppPassword('   ')).toBe('')
   })
   it('GMAIL_APP_PASSWORD未設定ならskipped', async () => {
     const prev = process.env.GMAIL_APP_PASSWORD

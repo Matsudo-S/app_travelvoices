@@ -24,7 +24,9 @@ export async function POST(req: NextRequest) {
 
   let saved = false
   const service = createServiceClient()
-  if (service) {
+  if (!service) {
+    console.warn('[contact] db save skipped: SUPABASE_SERVICE_ROLE_KEY is not set')
+  } else {
     const { error: insertError } = await service.from('contact_messages').insert({
       user_id: userId,
       name: input.name,
@@ -34,10 +36,17 @@ export async function POST(req: NextRequest) {
       message: input.message,
     })
     saved = !insertError
+    if (insertError) {
+      // SQL未実行（テーブルなし）等の切り分け用。入力内容・秘密情報は出さない
+      console.error(
+        `[contact] db save failed: code=${insertError.code ?? 'unknown'} message=${insertError.message}`,
+      )
+    }
   }
 
   // GMAIL_APP_PASSWORD未設定時は 'skipped' でDB保存のみ
   const mail = await sendContactEmails(input)
+  console.info(`[contact] result: saved=${saved} mail=${mail}`)
 
   if (!saved && mail !== 'sent') {
     return NextResponse.json(

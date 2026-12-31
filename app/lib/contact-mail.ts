@@ -65,7 +65,13 @@ export type ContactMailResult = 'sent' | 'skipped' | 'failed'
 
 // 送信に使うGmailアドレス（環境変数で上書き可）
 export function contactGmailAddress(): string {
-  return process.env.CONTACT_GMAIL_ADDRESS || CONTACT_TO_EMAIL
+  return (process.env.CONTACT_GMAIL_ADDRESS || CONTACT_TO_EMAIL).trim()
+}
+
+// Googleはアプリパスワードを4文字区切りのスペース付きで表示するため、
+// そのまま環境変数へ貼られても認証できるよう空白をすべて除去する。
+export function normalizeAppPassword(value: string | undefined): string {
+  return (value ?? '').replace(/\s+/g, '')
 }
 
 export interface MailTransporter {
@@ -78,8 +84,11 @@ export async function sendContactEmails(
   input: ContactInput,
   transporter?: MailTransporter,
 ): Promise<ContactMailResult> {
-  const appPassword = process.env.GMAIL_APP_PASSWORD
-  if (!transporter && !appPassword) return 'skipped'
+  const appPassword = normalizeAppPassword(process.env.GMAIL_APP_PASSWORD)
+  if (!transporter && !appPassword) {
+    console.warn('[contact] mail skipped: GMAIL_APP_PASSWORD is not set')
+    return 'skipped'
+  }
   const address = contactGmailAddress()
   const from = `travelvoices <${address}>`
   const mailer =
@@ -96,7 +105,12 @@ export async function sendContactEmails(
       await mailer.sendMail(email)
     }
     return 'sent'
-  } catch {
+  } catch (err) {
+    // 秘密情報は出さず、失敗種別だけをサーバーログへ（EAUTH=認証失敗など）
+    const e = err as { code?: string; responseCode?: number; command?: string }
+    console.error(
+      `[contact] mail failed: code=${e.code ?? 'unknown'} responseCode=${e.responseCode ?? '-'} command=${e.command ?? '-'}`,
+    )
     return 'failed'
   }
 }
