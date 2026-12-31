@@ -10,6 +10,8 @@ import Toast from '@/components/ui/toast/toast'
 import LoginButton from '@/components/ui/login-button/LoginButton'
 import MarkdownBody from '@/components/ui/markdown-body/MarkdownBody'
 import { applyMarkdown, type MarkdownAction } from '@/lib/markdown-insert'
+import { CATEGORIES, PREFECTURES } from '@/lib/constants'
+import { categoryLabel, normalizeCategories } from '@/lib/categories'
 
 const TOOLBAR: { action: MarkdownAction; label: string; title: string }[] = [
   { action: 'heading1', label: '見出し大', title: '大きな見出しを入れる' },
@@ -53,6 +55,9 @@ export default function PostEditor() {
   const [routeSpots, setRouteSpots] = useState<(Spot & { id: string })[]>([])
   const spotEditsRef = useRef<Record<string, { note?: string; durationText?: string; durationEdited?: boolean }>>({})
   const [images, setImages] = useState<File[]>([])
+  const [categories, setCategories] = useState<string[]>([])
+  const [customCategory, setCustomCategory] = useState('')
+  const [prefectures, setPrefectures] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
   const [preview, setPreview] = useState(false)
 
@@ -184,6 +189,8 @@ export default function PostEditor() {
           .filter((s) => s.name),
         image_urls: imageUrls,
         total_cost: totalCost === '' ? null : Number(totalCost),
+        categories: normalizeCategories(categories),
+        prefectures,
       })
       .select('id')
       .single()
@@ -393,6 +400,54 @@ export default function PostEditor() {
           value={totalCost} onChange={(e) => setTotalCost(e.target.value)}
           placeholder="例: 120000（家族3人の合計など）" />
       </label>
+
+      <div className={styles.field}>
+        <span className={styles.label}>カテゴリ（複数選べます）</span>
+        <div className={styles.chipWrap}>
+          {CATEGORIES.map((cat) => (
+            <button key={cat} type="button" aria-pressed={categories.includes(cat)}
+              className={`${styles.chip} ${categories.includes(cat) ? styles.chipOn : ''}`}
+              onClick={() => setCategories(categories.includes(cat)
+                ? categories.filter((c) => c !== cat) : [...categories, cat])}>
+              {categoryLabel(cat)}
+            </button>
+          ))}
+          {categories.filter((c) => !CATEGORIES.includes(c)).map((cat) => (
+            <button key={cat} type="button" aria-pressed="true"
+              className={`${styles.chip} ${styles.chipOn}`}
+              onClick={() => setCategories(categories.filter((c) => c !== cat))}>
+              {cat} ×
+            </button>
+          ))}
+        </div>
+        <div className={styles.inlineRow}>
+          <input className={styles.input} value={customCategory} maxLength={30}
+            onChange={(e) => setCustomCategory(e.target.value)}
+            placeholder="新しいカテゴリ（例: 温泉、離島）" aria-label="新しいカテゴリ" />
+          <button type="button" className={styles.addButton}
+            onClick={() => {
+              const value = customCategory.trim()
+              if (!value) return
+              setCategories(normalizeCategories([...categories, value]))
+              setCustomCategory('')
+            }}>追加</button>
+        </div>
+        <span className={styles.note}>トップページのカテゴリと同じものから選べます。新しいカテゴリも作れます。</span>
+      </div>
+
+      <div className={styles.field}>
+        <span className={styles.label}>行った都道府県（複数選べます）</span>
+        <div className={styles.chipWrap}>
+          {PREFECTURES.map((pref) => (
+            <button key={pref} type="button" aria-pressed={prefectures.includes(pref)}
+              className={`${styles.chip} ${prefectures.includes(pref) ? styles.chipOn : ''}`}
+              onClick={() => setPrefectures(prefectures.includes(pref)
+                ? prefectures.filter((c) => c !== pref) : [...prefectures, pref])}>
+              {pref}
+            </button>
+          ))}
+        </div>
+      </div>
 
       <label className={styles.field}>
         <span className={styles.label}>価格</span>

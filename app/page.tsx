@@ -7,13 +7,13 @@ import FVAnimation from "./components/ui/fv-animation/FVAnimation";
 import Reveal from "./components/ui/reveal/Reveal";
 import { createClient } from '@/lib/supabase/server'
 import { fetchAuthors } from '@/lib/authors'
+import { searchPosts } from '@/lib/search-posts'
 import { Database } from "./lib/database.types";
 import styles from "./home.module.css";
 
 const getAllLessons = async () => {
   const supabase = await createClient();
-  const { data: posts } = await supabase.from("post").select("id, title, description, price, created_at, author_id").order("created_at", { ascending: false }).limit(6);
-  const lessons = posts ?? [];
+  const lessons = (await searchPosts(supabase as never, {})).slice(0, 6);
   const authors = await fetchAuthors(supabase, lessons.map((post) => post.author_id));
   return { lessons, authors };
 };
@@ -74,7 +74,7 @@ export default async function Home() {
           {lessons.length > 0 ? (
             <div className={styles.storyGrid}>
               {lessons.map((lesson, index) => (
-                <LessonCard key={lesson.id} lesson={lesson} index={index}
+                <LessonCard key={lesson.id} lesson={lesson as never} index={index}
                   author={lesson.author_id ? authors.get(lesson.author_id) ?? null : null} />
               ))}
             </div>

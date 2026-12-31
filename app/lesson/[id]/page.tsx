@@ -14,6 +14,8 @@ import {
 } from '@/lib/post-content'
 import MarkdownBody from '../../components/ui/markdown-body/MarkdownBody'
 import BuyButton from './BuyButton'
+import CommentsRatings from './CommentsRatings'
+import { categoryLabel } from '@/lib/categories'
 import PurchaseToast from './PurchaseToast'
 import styles from './lesson-detail.module.css'
 
@@ -40,14 +42,26 @@ export default async function LessonDetailPage({
     travel_year_month?: string | null
     nights?: number | null
     destination?: string | null
+    categories?: string[] | null
+    prefectures?: string[] | null
   } | null = null
   const rich = await supabase
     .from('post')
-    .select('id, title, description, price, author_id, created_at, travel_year_month, nights, destination')
+    .select('id, title, description, price, author_id, created_at, travel_year_month, nights, destination, categories, prefectures')
     .eq('id', id)
     .maybeSingle()
   if (rich.data) {
     post = rich.data
+  } else if ((await supabase
+    .from('post')
+    .select('id, title, description, price, author_id, created_at, travel_year_month, nights, destination')
+    .eq('id', id)
+    .maybeSingle()).data) {
+    post = (await supabase
+      .from('post')
+      .select('id, title, description, price, author_id, created_at, travel_year_month, nights, destination')
+      .eq('id', id)
+      .maybeSingle()).data
   } else {
     const basic = await supabase
       .from('post')
@@ -108,6 +122,8 @@ export default async function LessonDetailPage({
     { label: '旅行時期', value: formatYearMonth(post.travel_year_month) },
     { label: '日程', value: formatNights(post.nights) },
     { label: '行き先', value: post.destination ?? '' },
+    { label: '都道府県', value: post.prefectures?.join('、') ?? '' },
+    { label: 'カテゴリ', value: post.categories?.map(categoryLabel).join('、') ?? '' },
     {
       label: '費用の目安',
       value: content.total_cost != null ? `${content.total_cost.toLocaleString('ja-JP')}円` : '',
@@ -236,6 +252,8 @@ export default async function LessonDetailPage({
           ) : (
             <BuyButton postId={String(post.id)} price={post.price} loggedIn={!!user} />
           )}
+
+          <CommentsRatings postId={String(post.id)} authorId={post.author_id} />
         </article>
         <PurchaseToast status={purchase} />
       </main>

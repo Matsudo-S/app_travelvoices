@@ -35,6 +35,10 @@ export interface Lesson {
   updated_at?: string;
   price?: number;
   author_id?: string | null;
+  categories?: string[] | null;
+  prefectures?: string[] | null;
+  rating_avg?: number | null;
+  rating_count?: number | null;
 }
 
 // ユーザーの型定義

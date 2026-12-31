@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Lesson } from "../../../types";
 import { formatPostDate, type AuthorProfile } from "../../../lib/authors";
+import { categoryLabel, formatRating } from "../../../lib/categories";
 import styles from "./lesson-card.module.css";
 
 interface LessonCardProps {
@@ -40,6 +41,21 @@ export default function LessonCard({ lesson, index = 0, author = null }: LessonC
           {lesson.description || "行った人の言葉で綴る、旅の記録。"}
         </p>
       </Link>
+      {(formatRating(lesson.rating_avg, lesson.rating_count) ||
+        (lesson.categories?.length ?? 0) > 0 ||
+        (lesson.prefectures?.length ?? 0) > 0) && (
+        <div className={styles.tags}>
+          {formatRating(lesson.rating_avg, lesson.rating_count) && (
+            <span className={styles.rating}>{formatRating(lesson.rating_avg, lesson.rating_count)}</span>
+          )}
+          {lesson.prefectures?.map((pref) => (
+            <Link key={pref} href={`/search?prefecture=${encodeURIComponent(pref)}`} className={styles.tag}>{pref}</Link>
+          ))}
+          {lesson.categories?.map((cat) => (
+            <Link key={cat} href={`/search?category=${encodeURIComponent(cat)}`} className={styles.tag}>{categoryLabel(cat)}</Link>
+          ))}
+        </div>
+      )}
       <div className={styles.cardFooter}>
         {authorId ? (
           <Link
