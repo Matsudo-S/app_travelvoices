@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
 import { PRICE_OPTIONS, formatPrice, isValidPrice } from '@/lib/price'
 import { formatNights, formatYearMonth, type ItineraryDay, type Spot } from '@/lib/post-content'
@@ -48,6 +49,14 @@ export default function PostEditor() {
   const [customCategory, setCustomCategory] = useState('')
   const [prefectures, setPrefectures] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
+  const [connectEnabled, setConnectEnabled] = useState<boolean | null>(null)
+
+  useEffect(() => {
+    fetch('/api/connect/status')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setConnectEnabled(data?.status === 'enabled'))
+      .catch(() => setConnectEnabled(null))
+  }, [])
   const [preview, setPreview] = useState(false)
 
   const handleRouteChange = useCallback(
@@ -416,8 +425,13 @@ export default function PostEditor() {
         <span className={styles.note}>
           {price === 0
             ? '誰でも最後まで読めます。'
-            : '購入した人だけが行程・スポット・画像・本文を読めます。概要と説明、ポイントの最初だけ購入前にも表示されます。'}
+            : '購入した人だけが行程・スポット・画像・本文を読めます。概要と説明、ポイントの最初だけ購入前にも表示されます。売上は手数料20%を引いた80%があなたの取り分です。'}
         </span>
+        {price > 0 && connectEnabled === false && (
+          <span className={styles.note}>
+            売上を受け取るには<Link href="/mypage">マイページ</Link>で「売上金の受け取り設定」の完了が必要です。
+          </span>
+        )}
       </label>
       <button type="button" className={styles.previewToggle} onClick={() => setPreview((v) => !v)}>
         {preview ? 'プレビューを閉じる' : '投稿前にプレビューする'}

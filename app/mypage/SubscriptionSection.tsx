@@ -6,8 +6,8 @@ import { createClient } from '@/lib/supabase/client'
 import { SUBSCRIPTION_PRICE_OPTIONS } from '@/lib/price'
 import { useToast } from '@/hooks/useToast'
 import Toast from '@/components/ui/toast/toast'
-import { PREMIUM_MEMBERSHIP_PRICE } from '@/lib/price'
-import type { PlatformMembership } from '@/lib/membership'
+import type { ConnectStatus } from '@/lib/connect'
+import PayoutSection from './PayoutSection'
 import styles from './mypage.module.css'
 
 export interface MySubscription {
@@ -25,10 +25,11 @@ interface Props {
   subscriptionPrice: number | null
   subscriberCount: number
   subscriptions: MySubscription[]
-  membership?: PlatformMembership | null
+  connectStatus?: ConnectStatus
+  hasPaidPosts?: boolean
 }
 
-export default function SubscriptionSection({ userId, subscriptionPrice, subscriberCount, subscriptions, membership }: Props) {
+export default function SubscriptionSection({ userId, subscriptionPrice, subscriberCount, subscriptions, connectStatus = 'not_started', hasPaidPosts = false }: Props) {
   const { toast, showToast } = useToast()
   const [price, setPrice] = useState<string>(subscriptionPrice ? String(subscriptionPrice) : '')
   const [savedPrice, setSavedPrice] = useState<string>(subscriptionPrice ? String(subscriptionPrice) : '')
@@ -36,28 +37,6 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
   const isDirty = price !== savedPrice
   const [cancelingId, setCancelingId] = useState<string | null>(null)
   const [rows, setRows] = useState(subscriptions)
-  const [member, setMember] = useState(membership ?? null)
-  const [cancelingMembership, setCancelingMembership] = useState(false)
-
-  const cancelMembership = async () => {
-    if (!member) return
-    setCancelingMembership(true)
-    try {
-      const res = await fetch('/api/membership/cancel', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ membershipId: member.id }),
-      })
-      if (!res.ok) throw new Error()
-      setMember((prev) => (prev ? { ...prev, cancelAtPeriodEnd: true } : prev))
-      showToast('解約を受け付けました', 'success')
-    } catch {
-      showToast('解約できませんでした', 'error')
-    } finally {
-      setCancelingMembership(false)
-    }
-  }
-
   const savePrice = async () => {
     setSaving(true)
     try {
@@ -111,37 +90,6 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
         </p>
       </div>
 
-      <h3 className={styles.subTitle}>有料会員</h3>
-      {member ? (
-        <ul className={styles.purchaseList}>
-          <li className={styles.subscriptionItem}>
-            <div>
-              <span className={styles.purchaseLink}>travelvoices 有料会員</span>
-              <p className={styles.subscriptionMeta}>
-                月額{member.price.toLocaleString('ja-JP')}円
-                {member.currentPeriodEnd && `・次回更新日 ${new Date(member.currentPeriodEnd).toLocaleDateString('ja-JP')}`}
-                {member.cancelAtPeriodEnd && '・解約予定（期間末まで有効です）'}
-              </p>
-            </div>
-            {!member.cancelAtPeriodEnd && (
-              <button
-                type="button"
-                className={styles.cancelButton}
-                disabled={cancelingMembership}
-                onClick={cancelMembership}
-              >
-                {cancelingMembership ? '手続き中…' : '解約する'}
-              </button>
-            )}
-          </li>
-        </ul>
-      ) : (
-        <div className={styles.emptyState}>
-          <p>有料会員には加入していません。月額{PREMIUM_MEMBERSHIP_PRICE.toLocaleString('ja-JP')}円で加入できます。</p>
-          <Link href="/price" className={styles.emptyLink}>料金プランを見る</Link>
-        </div>
-      )}
-
       <h3 className={styles.subTitle}>購読中の作者</h3>
       {rows.length > 0 ? (
         <ul className={styles.purchaseList}>
@@ -175,6 +123,11 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
         </div>
       )}
 
+      <PayoutSection
+        status={connectStatus}
+        hasPaidContent={Boolean(subscriptionPrice) || hasPaidPosts}
+      />
+
       <div className={styles.priceSettingCard}>
         <div className={styles.priceSettingHeader}>
           <h3 className={styles.priceSettingTitle}>月額価格を設定</h3>
@@ -184,6 +137,11 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
               : '現在：受け付けていません'}
           </span>
         </div>
+        {connectStatus !== 'enabled' && (
+          <p className={styles.priceDirtyNote}>
+            月額プランの売上を受け取るには、上記の「売上金の受け取り設定」の完了が必要です。
+          </p>
+        )}
         <p className={styles.sectionNote}>
           購読者が毎月支払う金額です。価格を設定すると、読者が月額で購読して、あなたの有料記事をすべて読めるようになります。「受け付けない」も選べます。現在の購読者は{subscriberCount}人です。
         </p>
@@ -200,6 +158,9 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
                 onChange={(e) => setPrice(e.target.value)}
               >
                 <option value="">受け付けない</option>
+                {savedPrice && !SUBSCRIPTION_PRICE_OPTIONS.includes(Number(savedPrice)) && (
+                  <option value={savedPrice}>月額{Number(savedPrice).toLocaleString('ja-JP')}円（現在の設定）</option>
+                )}
                 {SUBSCRIPTION_PRICE_OPTIONS.map((option) => (
                   <option key={option} value={option}>月額{option.toLocaleString('ja-JP')}円</option>
                 ))}

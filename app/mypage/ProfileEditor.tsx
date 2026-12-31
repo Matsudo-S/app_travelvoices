@@ -75,6 +75,9 @@ const ProfileEditor = ({ userId, displayName, bio, email, avatarUrl }: ProfileEd
         data: { publicUrl },
       } = supabase.storage.from('avatars').getPublicUrl(filePath)
       await saveProfile(publicUrl)
+      // ログイン時の同期でGoogle画像に戻らないよう、auth側のメタデータも合わせておく
+      // （本丸はDBのガードトリガー。失敗してもプロフィール保存自体は完了している）
+      await supabase.auth.updateUser({ data: { avatar_url: publicUrl } })
       setAvatar(publicUrl)
       showToast('プロフィール画像を更新しました', 'success')
     } catch (error) {

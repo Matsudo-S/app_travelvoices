@@ -1,23 +1,8 @@
 import Link from 'next/link'
 import Layout from '../components/layout/Layout'
-import { createClient } from '@/lib/supabase/server'
-import { PREMIUM_MEMBERSHIP_PRICE } from '@/lib/price'
-import { isMembershipActive } from '@/lib/membership'
-import { getPlatformMembership, handleMembershipReturn } from '@/lib/subscription-server'
-import PremiumMembershipButton from './PremiumMembershipButton'
 import styles from './price.module.css'
 
-export default async function PricePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ membership?: string; session_id?: string }>
-}) {
-  const params = await searchParams
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
-  await handleMembershipReturn(params.membership, params.session_id, user?.id)
-  const membership = await getPlatformMembership(supabase, user?.id)
-
+export default function PricePage() {
   return (
     <Layout>
       <div className={styles.page}>
@@ -25,57 +10,65 @@ export default async function PricePage({
           <h1 className={styles.title}>料金プラン</h1>
 
           <div className={styles.plans}>
-            {/* 無料会員 */}
+            {/* 無料 */}
             <div className={styles.card}>
-              <h2 className={styles.planName}>無料会員</h2>
+              <h2 className={styles.planName}>無料記事</h2>
               <div className={`${styles.price} ${styles.priceFree}`}>¥0</div>
               <ul className={styles.features}>
-                <li>✓ 基本記事の閲覧</li>
+                <li>✓ 無料記事の閲覧</li>
                 <li>✓ 記事の検索</li>
                 <li>✓ ブックマーク機能</li>
                 <li>✓ コメント機能</li>
               </ul>
               <div className={styles.cardFooter}>
-                <Link href="/search" className={styles.freeButton}>無料で始める</Link>
+                <Link href="/search" className={styles.freeButton}>記事を探す</Link>
               </div>
             </div>
 
-            {/* 有料会員 */}
+            {/* 個別記事 */}
             <div className={`${styles.card} ${styles.cardPremium}`}>
               <div className={styles.badge}>おすすめ</div>
-              <h2 className={styles.planName}>有料会員</h2>
-              <div className={styles.price}>¥{PREMIUM_MEMBERSHIP_PRICE.toLocaleString('ja-JP')}/月</div>
+              <h2 className={styles.planName}>個別記事の購入</h2>
+              <div className={styles.price}>¥50〜¥500</div>
               <ul className={styles.features}>
-                <li>✓ 全記事の閲覧可能</li>
-                <li>✓ プレミアム記事の閲覧</li>
-                <li>✓ 記事の投稿・販売</li>
-                <li>✓ 優先サポート</li>
-                <li>✓ 広告なし</li>
+                <li>✓ 気になる記事だけを購入</li>
+                <li>✓ 価格は作者が50円刻みで設定</li>
+                <li>✓ 購入した記事はずっと読める</li>
+                <li>✓ 行程・スポット・地図・画像・本文まで閲覧可能</li>
               </ul>
               <div className={styles.cardFooter}>
-                <PremiumMembershipButton
-                  loggedIn={!!user}
-                  isMember={isMembershipActive(membership)}
-                  cancelAtPeriodEnd={membership?.cancelAtPeriodEnd}
-                  currentPeriodEnd={membership?.currentPeriodEnd}
-                />
+                <Link href="/search" className={styles.freeButton}>有料記事を探す</Link>
+              </div>
+            </div>
+
+            {/* 作者サブスク */}
+            <div className={styles.card}>
+              <h2 className={styles.planName}>作者の月額プラン</h2>
+              <div className={styles.price}>¥100〜¥1,000/月</div>
+              <ul className={styles.features}>
+                <li>✓ 購読中はその作者の有料記事が読み放題</li>
+                <li>✓ 価格は作者が50円刻みで設定</li>
+                <li>✓ いつでも解約可能（期間末まで読めます）</li>
+              </ul>
+              <div className={styles.cardFooter}>
+                <Link href="/search" className={styles.freeButton}>作者を探す</Link>
               </div>
             </div>
           </div>
 
-          {/* 個別記事購入について */}
+          {/* 手数料について */}
           <div className={styles.infoCard}>
-            <h2>個別記事の購入</h2>
+            <h2>手数料について</h2>
             <p>
-              有料会員にならずに、気になる記事だけを個別に購入することも可能です。
-              記事の価格は投稿者が設定し、¥100〜¥5,000の範囲で販売されています。
+              個別記事の購入と作者の月額プランは、どちらも手数料合計20%（Stripe決済手数料込み）で、
+              作者の取り分は80%です。
             </p>
             <div className={styles.feeBox}>
               <h3>手数料について</h3>
               <ul>
-                <li>決済手数料: 3.6%（Stripe決済の場合）</li>
-                <li>プラットフォーム手数料: 10%</li>
-                <li>例：¥1,000の記事の場合、手数料合計¥136、投稿者への支払い¥864</li>
+                <li>手数料合計: 20%（Stripe決済手数料込み）</li>
+                <li>投稿者の取り分: 80%</li>
+                <li>例：¥500の記事の場合、手数料¥100、投稿者への支払い¥400</li>
               </ul>
             </div>
           </div>

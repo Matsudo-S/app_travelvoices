@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getStripe } from '@/lib/stripe'
-import { isValidSubscriptionPrice } from '@/lib/price'
+import { isSubscribablePrice } from '@/lib/price'
+import { PLATFORM_FEE_RATE, isConnectEnabled } from '@/lib/connect'
+import { getConnectState } from '@/lib/connect-server'
 
 export async function POST(req: NextRequest) {
   const stripe = getStripe()
@@ -21,7 +23,7 @@ export async function POST(req: NextRequest) {
     .eq('user_id', authorId)
     .maybeSingle()
   const price = profile?.subscription_price
-  if (!price || !isValidSubscriptionPrice(price)) {
+  if (!price || !isSubscribablePrice(price)) {
     return NextResponse.json({ error: 'not subscribable' }, { status: 400 })
   }
 
@@ -39,6 +41,11 @@ export async function POST(req: NextRequest) {
   const safePath = typeof returnPath === 'string' && returnPath.startsWith('/') && !returnPath.startsWith('//')
     ? returnPath
     : `/profile/${authorId}`
+  // 作者の受け取り設定が有効なら destination charge で80%を作者へ分配する。
+  // 未完了の間は運営受取のまま購読できる（デモ段階の扱い。マイページで警告表示）。
+  const connectState = await getConnectState(authorId)
+  const destination = isConnectEnabled(connectState) ? connectState!.accountId : null
+
   const origin = req.nextUrl.origin
   const metadata = { subscriber_id: user.id, author_id: authorId, price: String(price) }
   const session = await stripe.checkout.sessions.create({
@@ -55,7 +62,15 @@ export async function POST(req: NextRequest) {
       },
     }],
     metadata,
-    subscription_data: { metadata },
+    subscription_data: {
+      metadata,
+      ...(destination
+        ? {
+            application_fee_percent: PLATFORM_FEE_RATE * 100,
+            transfer_data: { destination },
+          }
+        : {}),
+    },
     success_url: `${origin}${safePath}?subscribe=success&session_id={CHECKOUT_SESSION_ID}`,
     cancel_url: `${origin}${safePath}?subscribe=cancel`,
   })

@@ -2,20 +2,35 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getStripe } from '@/lib/stripe'
 import { createServiceClient } from '@/lib/supabase/service'
 import { syncStripeSubscription, syncSubscriptionFromSession } from '@/lib/subscription-sync'
+import { syncConnectAccount } from '@/lib/connect-server'
 
 export async function POST(req: NextRequest) {
   const stripe = getStripe()
-  const secret = process.env.STRIPE_SIGNING_SECRET || process.env.STRIPE_WEBHOOK_SECRET
-  if (!stripe || !secret) return NextResponse.json({ error: 'unavailable' }, { status: 503 })
+  // 通常webhookとConnect用webhook（account.updated等）は署名シークレットが別。
+  // どちらかで検証できれば受け付ける。
+  const secrets = [
+    process.env.STRIPE_SIGNING_SECRET || process.env.STRIPE_WEBHOOK_SECRET,
+    process.env.STRIPE_CONNECT_SIGNING_SECRET,
+  ].filter((s): s is string => Boolean(s))
+  if (!stripe || secrets.length === 0) return NextResponse.json({ error: 'unavailable' }, { status: 503 })
 
   const signature = req.headers.get('stripe-signature')
   if (!signature) return NextResponse.json({ error: 'no signature' }, { status: 400 })
 
-  let event
-  try {
-    event = stripe.webhooks.constructEvent(Buffer.from(await req.arrayBuffer()), signature, secret)
-  } catch {
-    return NextResponse.json({ error: 'invalid signature' }, { status: 401 })
+  const payload = Buffer.from(await req.arrayBuffer())
+  let event = null
+  for (const secret of secrets) {
+    try {
+      event = stripe.webhooks.constructEvent(payload, signature, secret)
+      break
+    } catch {
+      // 次のシークレットで試す
+    }
+  }
+  if (!event) return NextResponse.json({ error: 'invalid signature' }, { status: 401 })
+
+  if (event.type === 'account.updated') {
+    await syncConnectAccount(event.data.object).catch(() => {})
   }
 
   if (event.type === 'checkout.session.completed') {
