@@ -1,23 +1,36 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { PRICE_OPTIONS, formatPrice, isValidPrice } from '@/lib/price'
+import { formatNights, formatYearMonth, type ItineraryDay, type Spot } from '@/lib/post-content'
 import { useToast } from '@/hooks/useToast'
 import Toast from '@/components/ui/toast/toast'
 import LoginButton from '@/components/ui/login-button/LoginButton'
 import styles from './create-post.module.css'
 
+const MAX_IMAGES = 10
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024
+
 export default function PostEditor() {
   const router = useRouter()
   const { toast, showToast } = useToast()
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
   const [userId, setUserId] = useState<string | null>(null)
   const [checked, setChecked] = useState(false)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [body, setBody] = useState('')
   const [price, setPrice] = useState(0)
+  const [yearMonth, setYearMonth] = useState('')
+  const [nights, setNights] = useState('')
+  const [destination, setDestination] = useState('')
+  const [totalCost, setTotalCost] = useState('')
+  const [highlights, setHighlights] = useState<string[]>([''])
+  const [itinerary, setItinerary] = useState<ItineraryDay[]>([{ title: '', detail: '' }])
+  const [spots, setSpots] = useState<Spot[]>([{ name: '', url: '', note: '' }])
+  const [images, setImages] = useState<File[]>([])
   const [saving, setSaving] = useState(false)
   const [preview, setPreview] = useState(false)
 
@@ -38,6 +51,17 @@ export default function PostEditor() {
     )
   }
 
+  const onPickImages = (files: FileList | null) => {
+    if (!files) return
+    const picked = Array.from(files).filter((f) => f.type.startsWith('image/'))
+    if (picked.some((f) => f.size > MAX_IMAGE_BYTES)) {
+      showToast('画像は1枚5MBまでです', 'error')
+      return
+    }
+    setImages((prev) => [...prev, ...picked].slice(0, MAX_IMAGES))
+    if (fileInputRef.current) fileInputRef.current.value = ''
+  }
+
   const handleSubmit = async () => {
     if (!title.trim() || !body.trim()) {
       showToast('タイトルと本文を入力してください', 'error')
@@ -49,6 +73,22 @@ export default function PostEditor() {
     }
     setSaving(true)
     const supabase = createClient()
+
+    const imageUrls: string[] = []
+    for (const file of images) {
+      const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg'
+      const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`
+      const { error: uploadError } = await supabase.storage
+        .from('post-images')
+        .upload(path, file, { cacheControl: '3600' })
+      if (uploadError) {
+        setSaving(false)
+        showToast('画像のアップロードに失敗しました', 'error')
+        return
+      }
+      imageUrls.push(supabase.storage.from('post-images').getPublicUrl(path).data.publicUrl)
+    }
+
     const { data, error } = await supabase
       .from('post')
       .insert({
@@ -57,6 +97,18 @@ export default function PostEditor() {
         description: description.trim(),
         body: body.trim(),
         price,
+        travel_year_month: yearMonth || null,
+        nights: nights === '' ? null : Number(nights),
+        destination: destination.trim() || null,
+        highlights: highlights.map((h) => h.trim()).filter(Boolean),
+        itinerary: itinerary
+          .map((d) => ({ title: d.title.trim(), detail: d.detail.trim() }))
+          .filter((d) => d.title || d.detail),
+        spots: spots
+          .map((s) => ({ name: s.name.trim(), url: s.url.trim(), note: s.note.trim() }))
+          .filter((s) => s.name),
+        image_urls: imageUrls,
+        total_cost: totalCost === '' ? null : Number(totalCost),
       })
       .select('id')
       .single()
@@ -68,6 +120,12 @@ export default function PostEditor() {
     showToast('記事を投稿しました', 'success')
     router.push(`/lesson/${data.id}`)
   }
+
+  const summary = [
+    formatYearMonth(yearMonth),
+    nights === '' ? '' : formatNights(Number(nights)),
+    destination.trim(),
+  ].filter(Boolean).join('・')
 
   return (
     <div className={styles.form}>
@@ -82,11 +140,120 @@ export default function PostEditor() {
           onChange={(e) => setDescription(e.target.value)}
           placeholder="どんな旅だったか、冒頭だけ紹介しましょう" />
       </label>
+
+      <div className={styles.row3}>
+        <label className={styles.field}>
+          <span className={styles.label}>旅行時期</span>
+          <input className={styles.input} type="month" value={yearMonth}
+            onChange={(e) => setYearMonth(e.target.value)} />
+        </label>
+        <label className={styles.field}>
+          <span className={styles.label}>泊数</span>
+          <input className={styles.input} type="number" min={0} max={60} inputMode="numeric"
+            value={nights} onChange={(e) => setNights(e.target.value)} placeholder="例: 3" />
+          <span className={styles.note}>日帰りは0</span>
+        </label>
+        <label className={styles.field}>
+          <span className={styles.label}>行き先</span>
+          <input className={styles.input} value={destination} maxLength={60}
+            onChange={(e) => setDestination(e.target.value)} placeholder="例: 沖縄県・石垣島" />
+        </label>
+      </div>
+
+      <div className={styles.field}>
+        <span className={styles.label}>この旅のポイント</span>
+        {highlights.map((h, i) => (
+          <div key={i} className={styles.inlineRow}>
+            <input className={styles.input} value={h} maxLength={120}
+              onChange={(e) => setHighlights(highlights.map((v, j) => (j === i ? e.target.value : v)))}
+              placeholder="例: 子連れでも回りやすい行程でした" />
+            {highlights.length > 1 && (
+              <button type="button" className={styles.removeButton} aria-label="ポイントを削除"
+                onClick={() => setHighlights(highlights.filter((_, j) => j !== i))}>削除</button>
+            )}
+          </div>
+        ))}
+        <button type="button" className={styles.addButton}
+          onClick={() => setHighlights([...highlights, ''])}>＋ ポイントを追加</button>
+        {price > 0 && <span className={styles.note}>有料記事では、購入前に最初の2件だけ表示されます。</span>}
+      </div>
+
+      <div className={styles.field}>
+        <span className={styles.label}>行程</span>
+        {itinerary.map((day, i) => (
+          <div key={i} className={styles.subCard}>
+            <div className={styles.inlineRow}>
+              <input className={styles.input} value={day.title} maxLength={80}
+                onChange={(e) => setItinerary(itinerary.map((v, j) => (j === i ? { ...v, title: e.target.value } : v)))}
+                placeholder={`例: ${i + 1}日目・川平湾と市街地`} />
+              {itinerary.length > 1 && (
+                <button type="button" className={styles.removeButton} aria-label="行程を削除"
+                  onClick={() => setItinerary(itinerary.filter((_, j) => j !== i))}>削除</button>
+              )}
+            </div>
+            <textarea className={styles.textarea} rows={3} value={day.detail}
+              onChange={(e) => setItinerary(itinerary.map((v, j) => (j === i ? { ...v, detail: e.target.value } : v)))}
+              placeholder="その日の動き、移動手段、かかった時間など" />
+          </div>
+        ))}
+        <button type="button" className={styles.addButton}
+          onClick={() => setItinerary([...itinerary, { title: '', detail: '' }])}>＋ 日を追加</button>
+      </div>
+
+      <div className={styles.field}>
+        <span className={styles.label}>行ったスポット（Googleマップ）</span>
+        {spots.map((spot, i) => (
+          <div key={i} className={styles.subCard}>
+            <div className={styles.inlineRow}>
+              <input className={styles.input} value={spot.name} maxLength={80}
+                onChange={(e) => setSpots(spots.map((v, j) => (j === i ? { ...v, name: e.target.value } : v)))}
+                placeholder="例: 川平湾" />
+              {spots.length > 1 && (
+                <button type="button" className={styles.removeButton} aria-label="スポットを削除"
+                  onClick={() => setSpots(spots.filter((_, j) => j !== i))}>削除</button>
+              )}
+            </div>
+            <input className={styles.input} value={spot.url} inputMode="url"
+              onChange={(e) => setSpots(spots.map((v, j) => (j === i ? { ...v, url: e.target.value } : v)))}
+              placeholder="GoogleマップのURL（任意。空欄なら名前で検索）" />
+            <input className={styles.input} value={spot.note} maxLength={160}
+              onChange={(e) => setSpots(spots.map((v, j) => (j === i ? { ...v, note: e.target.value } : v)))}
+              placeholder="メモ（例: 朝9時前なら駐車場が空いていました）" />
+          </div>
+        ))}
+        <button type="button" className={styles.addButton}
+          onClick={() => setSpots([...spots, { name: '', url: '', note: '' }])}>＋ スポットを追加</button>
+      </div>
+
+      <div className={styles.field}>
+        <span className={styles.label}>旅の画像（最大{MAX_IMAGES}枚）</span>
+        <input ref={fileInputRef} className={styles.input} type="file" accept="image/*" multiple
+          onChange={(e) => onPickImages(e.target.files)} />
+        {images.length > 0 && (
+          <ul className={styles.imageList}>
+            {images.map((f, i) => (
+              <li key={i} className={styles.inlineRow}>
+                <span className={styles.imageName}>{f.name}</span>
+                <button type="button" className={styles.removeButton} aria-label="画像を削除"
+                  onClick={() => setImages(images.filter((_, j) => j !== i))}>削除</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <label className={styles.field}>
+        <span className={styles.label}>費用の目安（任意・円）</span>
+        <input className={styles.input} type="number" min={0} inputMode="numeric"
+          value={totalCost} onChange={(e) => setTotalCost(e.target.value)}
+          placeholder="例: 120000（家族3人の合計など）" />
+      </label>
+
       <label className={styles.field}>
         <span className={styles.label}>本文</span>
         <textarea className={styles.textarea} rows={14} value={body}
           onChange={(e) => setBody(e.target.value)}
-          placeholder="旅程、かかった費用、良かった点も失敗談も書いてみましょう" />
+          placeholder="旅の感想、良かった点も失敗談も書いてみましょう" />
       </label>
       <label className={styles.field}>
         <span className={styles.label}>価格</span>
@@ -98,8 +265,8 @@ export default function PostEditor() {
         </select>
         <span className={styles.note}>
           {price === 0
-            ? '誰でも本文まで読めます。'
-            : `購入した人だけが本文を読めます。説明文は購入前にも表示されます。`}
+            ? '誰でも最後まで読めます。'
+            : '購入した人だけが行程・スポット・画像・本文を読めます。概要と説明、ポイントの最初だけ購入前にも表示されます。'}
         </span>
       </label>
       <button type="button" className={styles.previewToggle} onClick={() => setPreview((v) => !v)}>
@@ -109,9 +276,15 @@ export default function PostEditor() {
         <article className={styles.preview}>
           <p className={styles.previewEyebrow}>{price > 0 ? `有料記事・${formatPrice(price)}` : '無料記事'}</p>
           <h2 className={styles.previewTitle}>{title.trim() || '無題の旅'}</h2>
+          {summary && <p className={styles.note}>{summary}</p>}
           {description.trim() && <p className={styles.previewDescription}>{description}</p>}
+          {highlights.some((h) => h.trim()) && (
+            <ul className={styles.previewList}>
+              {highlights.filter((h) => h.trim()).map((h, i) => <li key={i}>{h}</li>)}
+            </ul>
+          )}
           {price > 0 ? (
-            <p className={styles.previewPaywall}>本文は購入した人だけに表示されます。</p>
+            <p className={styles.previewPaywall}>行程・スポット・画像・本文は購入した人だけに表示されます。</p>
           ) : (
             <div className={styles.previewBody}>
               {body.split(/\n{2,}/).filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}

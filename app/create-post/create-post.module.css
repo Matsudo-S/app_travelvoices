@@ -23,3 +23,14 @@
 .previewBody { line-height: 2; }
 .previewBody p { margin: 0 0 1.2em; white-space: pre-wrap; word-break: break-word; }
 .previewPaywall { text-align: center; color: var(--muted); padding: 20px 0; margin: 0; }
+
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 16px; }
+.inlineRow { display: flex; gap: 10px; align-items: center; }
+.inlineRow .input { flex: 1; min-width: 0; }
+.subCard { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 16px; background: #fff; }
+.addButton { align-self: flex-start; min-height: 44px; padding: 0 20px; border: 1px dashed var(--sea); border-radius: 999px; background: transparent; color: var(--sea); font-size: .92rem; font-weight: 600; cursor: pointer; }
+.removeButton { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font-size: .85rem; cursor: pointer; }
+.imageList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.imageName { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; color: var(--ink-soft); }
+.previewList { margin: 16px 0; padding-left: 1.2em; line-height: 1.9; }
+@media (max-width: 640px) { .row3 { grid-template-columns: 1fr; } .submit { width: 100%; } }
