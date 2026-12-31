@@ -1,4 +1,10 @@
-import { applicationFeeAmount, deriveConnectStatus, isConnectEnabled } from './connect'
+import {
+  applicationFeeAmount,
+  CONNECT_BUSINESS_PROFILE,
+  deriveConnectStatus,
+  isConnectEnabled,
+  missingBusinessProfile,
+} from './connect'
 
 describe('applicationFeeAmount', () => {
   it('価格の20%が手数料になる', () => {
@@ -28,5 +34,22 @@ describe('deriveConnectStatus', () => {
     expect(
       deriveConnectStatus({ accountId: 'acct_1', chargesEnabled: true, payoutsEnabled: false, detailsSubmitted: true })
     ).toBe('pending')
+  })
+})
+
+describe('missingBusinessProfile', () => {
+  it('未入力なら共通項目をすべて補完する', () => {
+    expect(missingBusinessProfile(null)).toEqual(CONNECT_BUSINESS_PROFILE)
+    expect(missingBusinessProfile({})).toEqual(CONNECT_BUSINESS_PROFILE)
+    expect(CONNECT_BUSINESS_PROFILE.mcc).toBe('5815')
+    expect(CONNECT_BUSINESS_PROFILE.url).toBe('https://app-travelvoices.vercel.app/')
+  })
+  it('入力済みの項目は上書きしない', () => {
+    expect(
+      missingBusinessProfile({ name: '自分の屋号', url: 'https://example.com/', mcc: '5734' })
+    ).toEqual({ product_description: CONNECT_BUSINESS_PROFILE.product_description })
+  })
+  it('すべて入力済みなら補完しない', () => {
+    expect(missingBusinessProfile({ ...CONNECT_BUSINESS_PROFILE })).toBeNull()
   })
 })

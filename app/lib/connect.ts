@@ -9,6 +9,39 @@ export function applicationFeeAmount(price: number): number {
   return Math.floor(price * PLATFORM_FEE_RATE)
 }
 
+// オンボーディングの入力を減らすための business_profile 事前入力。
+// 作者全員に共通する項目だけを入れ、本人情報・口座はStripe側で入力してもらう。
+// mcc 5815 = Digital Goods Media（書籍等の電子配信）。旅行記事の有料販売に最も近い。
+export const CONNECT_BUSINESS_PROFILE = {
+  name: 'travelvoices',
+  url: 'https://app-travelvoices.vercel.app/',
+  mcc: '5815',
+  product_description:
+    '旅行記事プラットフォーム「travelvoices」で、旅行の体験談記事を有料販売しています。読者はサイト上で記事を購入し、クレジットカードで決済します。',
+} as const
+
+export interface ConnectBusinessProfileLike {
+  name?: string | null
+  url?: string | null
+  mcc?: string | null
+  product_description?: string | null
+}
+
+// 既存アカウントの再開時用。未入力の項目だけを補完し、
+// 作者が入力済みの内容は上書きしない。補完不要なら null。
+export function missingBusinessProfile(
+  existing: ConnectBusinessProfileLike | null | undefined
+): Partial<typeof CONNECT_BUSINESS_PROFILE> | null {
+  const missing: Partial<typeof CONNECT_BUSINESS_PROFILE> = {}
+  if (!existing?.name) missing.name = CONNECT_BUSINESS_PROFILE.name
+  if (!existing?.url) missing.url = CONNECT_BUSINESS_PROFILE.url
+  if (!existing?.mcc) missing.mcc = CONNECT_BUSINESS_PROFILE.mcc
+  if (!existing?.product_description) {
+    missing.product_description = CONNECT_BUSINESS_PROFILE.product_description
+  }
+  return Object.keys(missing).length > 0 ? missing : null
+}
+
 export type ConnectStatus = 'not_started' | 'pending' | 'enabled'
 
 export interface ConnectAccountState {

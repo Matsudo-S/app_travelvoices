@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { getStripe } from '@/lib/stripe'
 import { ConnectDbError, getConnectStateStrict, saveConnectState } from '@/lib/connect-server'
+import { CONNECT_BUSINESS_PROFILE, missingBusinessProfile } from '@/lib/connect'
 
 // Stripe Connect Express の受け取り設定（ホスト型オンボーディング）へ送る。
 // 口座情報・本人確認・二要素認証はすべてStripe側で完結する。
@@ -29,10 +30,33 @@ export async function POST(req: NextRequest) {
           card_payments: { requested: true },
           transfers: { requested: true },
         },
+        // 業種・ウェブサイト・商品説明は全作者共通なので事前入力し、
+        // 作者には本人情報と振込先口座だけ入力してもらう。
+        business_profile: { ...CONNECT_BUSINESS_PROFILE },
         metadata: { user_id: user.id },
       })
       accountId = account.id
       await saveConnectState(user.id, account)
+    } else {
+      // 既存アカウントの再開時も、未入力の共通項目だけ補完する
+      // （作者が入力済みの内容は上書きしない）。補完に失敗しても
+      // オンボーディング自体は止めない。
+      try {
+        const existing = await stripe.accounts.retrieve(accountId)
+        const missing = missingBusinessProfile(existing.business_profile)
+        const email = !existing.email && user.email ? user.email : undefined
+        if (missing || email) {
+          await stripe.accounts.update(accountId, {
+            ...(missing ? { business_profile: missing } : {}),
+            ...(email ? { email } : {}),
+          })
+        }
+      } catch (e) {
+        const err = e as { code?: string; message?: string }
+        console.error(
+          `[connect] business_profile prefill skipped: code=${err.code ?? 'unknown'} message=${err.message ?? 'unknown'}`
+        )
+      }
     }
 
     const origin = req.nextUrl.origin
