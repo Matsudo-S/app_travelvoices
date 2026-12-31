@@ -49,29 +49,29 @@
 }
 .toolbarButton:hover { border-color: var(--sea); color: var(--sea); }
 .bodyPreview {
+  flex: 1;
+  min-height: 0;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: #fff;
   padding: 20px;
-  height: 420px;
   box-sizing: border-box;
   overflow-y: auto;
   word-break: break-word;
 }
-@media (max-width: 860px) { .bodyPreview { height: 300px; } }
 
 .form > * { width: 100%; max-width: 760px; box-sizing: border-box; }
 .form > .bodyField { max-width: none; }
-.bodyEditor { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+/* 入力側（ツールバー＋入力欄）とプレビュー枠の上端・下端・高さを揃える */
+.bodyEditor { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
 .bodyWrite { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .bodyTextarea { height: 420px; }
-.bodyPreviewPane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-.bodyPreviewLabel { font-weight: 600; font-size: .95rem; color: var(--ink-soft); line-height: 44px; }
-.bodyPreviewEmpty { color: var(--muted); font-size: .9rem; line-height: 1.7; margin: 0; }
+.bodyPreviewPane { display: flex; min-width: 0; min-height: 0; }
+.bodyPreviewExample { opacity: .5; }
 @media (max-width: 860px) {
   .bodyEditor { grid-template-columns: 1fr; }
   .bodyTextarea { height: 300px; }
-  .bodyPreviewLabel { line-height: 1.6; }
+  .bodyPreview { flex: none; height: 300px; }
 }
 
 /* 訪問履歴（ルートマップ） */
@@ -146,9 +146,8 @@
 .chip { min-height: 44px; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink-soft); font-size: .92rem; cursor: pointer; }
 .chipOn { background: var(--sea); border-color: var(--sea); color: #fff; font-weight: 600; }
 
-/* 行程などコンパクトなMarkdownエディタ */
+/* 行程などコンパクトなMarkdownエディタ（PCではプレビューが入力側の高さに伸びて揃う） */
 .compactTextarea { height: 220px; }
-.compactPreview { height: 220px; }
 @media (max-width: 860px) {
   .compactTextarea { height: 180px; }
   .compactPreview { height: 180px; }

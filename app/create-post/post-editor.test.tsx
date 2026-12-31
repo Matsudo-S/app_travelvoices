@@ -34,9 +34,13 @@ describe('PostEditor', () => {
     // 書く／プレビューのタブ切替は無い
     expect(screen.queryByRole('tab')).not.toBeInTheDocument()
     expect(screen.getByLabelText('本文プレビュー')).toBeInTheDocument()
-    expect(screen.getByText('本文を書くと、ここに表示のイメージが出ます。')).toBeInTheDocument()
+    // 未入力時は見出し付きの例文がプレビューに出ている（「プレビュー」の見出し文字は無い）
+    expect(screen.queryByText('プレビュー')).not.toBeInTheDocument()
+    expect(screen.getByText('（例）石垣島の旅')).toBeInTheDocument()
+    expect(screen.getByText('午前中は川平湾へ')).toBeInTheDocument()
 
     fireEvent.change(textarea, { target: { value: '## 川平湾\nきれいでした' } })
+    expect(screen.queryByText('（例）石垣島の旅')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '川平湾' })).toBeInTheDocument()
     expect(screen.getByText('きれいでした')).toBeInTheDocument()
   })
@@ -62,7 +66,9 @@ describe('PostEditor 行程Markdown', () => {
     render(<PostEditor />)
     const detail = await screen.findByLabelText('1日目の行程の内容')
     expect(screen.getByLabelText('1日目の行程プレビュー')).toBeInTheDocument()
+    expect(screen.getByText('（例）1日目の動き')).toBeInTheDocument()
     fireEvent.change(detail, { target: { value: '## 午前\n- 川平湾\n- 市街地' } })
+    expect(screen.queryByText('（例）1日目の動き')).not.toBeInTheDocument()
     expect(screen.getByRole('heading', { name: '午前' })).toBeInTheDocument()
     expect(screen.getByText('川平湾')).toBeInTheDocument()
   })

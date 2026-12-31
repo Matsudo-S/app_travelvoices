@@ -241,7 +241,7 @@ export default function PostEditor() {
         <span className={styles.label}>記事本文（ここに旅の記録を書きます・Markdown可）</span>
         <MarkdownEditor value={body} onChange={setBody} ariaLabel="本文"
           previewAriaLabel="本文プレビュー"
-          emptyText="本文を書くと、ここに表示のイメージが出ます。"
+          exampleMarkdown={'# （例）石垣島の旅\n\n## 午前中は川平湾へ\n\n- グラスボートで海の中を見ました\n- 移動は車で約30分でした\n\n書いた内容は、こんなふうに表示されます。'}
           placeholder={'旅の感想、良かった点も失敗談も書いてみましょう。\n上のボタンで見出しや箇条書きも入れられます。'} />
         <span className={styles.note}>
           見出しや箇条書きは上のボタンで入れられます。Markdownが分かる方は直接書いても大丈夫です。
@@ -264,7 +264,7 @@ export default function PostEditor() {
               onChange={(value) => setItinerary(itinerary.map((v, j) => (j === i ? { ...v, detail: value } : v)))}
               ariaLabel={`${i + 1}日目の行程の内容`}
               previewAriaLabel={`${i + 1}日目の行程プレビュー`}
-              emptyText="その日の内容を書くと、ここに表示のイメージが出ます。"
+              exampleMarkdown={'# （例）1日目の動き\n\n## 午前：川平湾へ\n\n- 移動は車で約30分\n- グラスボートに乗りました'}
               placeholder={'その日の動き、移動手段、かかった時間など。\n上のボタンで見出しや箇条書きも入れられます。'} />
           </div>
         ))}

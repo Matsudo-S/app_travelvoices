@@ -22,12 +22,13 @@ type Props = {
   placeholder: string
   ariaLabel: string
   previewAriaLabel: string
-  emptyText: string
+  /** 未入力時にプレビューへ薄く表示する例文（Markdown）。保存対象にはならない。 */
+  exampleMarkdown: string
   compact?: boolean
 }
 
 export default function MarkdownEditor({
-  value, onChange, placeholder, ariaLabel, previewAriaLabel, emptyText, compact,
+  value, onChange, placeholder, ariaLabel, previewAriaLabel, exampleMarkdown, compact,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null)
 
@@ -62,13 +63,14 @@ export default function MarkdownEditor({
           placeholder={placeholder} aria-label={ariaLabel} />
       </div>
       <div className={styles.bodyPreviewPane}>
-        <span className={styles.bodyPreviewLabel}>プレビュー</span>
         <div className={`${styles.bodyPreview} ${compact ? styles.compactPreview : ''}`}
           aria-label={previewAriaLabel}>
           {value.trim() ? (
             <MarkdownBody>{value}</MarkdownBody>
           ) : (
-            <p className={styles.bodyPreviewEmpty}>{emptyText}</p>
+            <div className={styles.bodyPreviewExample} aria-hidden="true">
+              <MarkdownBody>{exampleMarkdown}</MarkdownBody>
+            </div>
           )}
         </div>
       </div>
