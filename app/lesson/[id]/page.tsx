@@ -203,6 +203,11 @@ export default async function LessonDetailPage({
                   <ul className={styles.spotList}>
                     {content.spots.map((spot, i) => (
                       <li key={i} className={styles.spotItem}>
+                        {i > 0 && spot.durationText && (
+                          <p className={styles.spotNote}>
+                            ↓ 前のスポットから{spot.travelMode ? `${spot.travelMode}で` : ''}{spot.durationText}（目安）
+                          </p>
+                        )}
                         <a href={spotMapUrl(spot)} target="_blank" rel="noreferrer" className={styles.spotLink}>
                           {spot.name}
                           <span className={styles.spotLinkNote}>Googleマップで開く</span>

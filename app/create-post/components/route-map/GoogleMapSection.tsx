@@ -11,6 +11,7 @@ interface GoogleMapSectionProps {
   onLocationSelect: (location: Location | null) => void
   routeSegments: RouteSegment[]
   isRouteConfirmed: boolean
+  onSegmentDurationsChange?: (durations: SegmentDuration[]) => void
 }
 
 type DirectionsBySegment = Record<string, google.maps.DirectionsResult>
@@ -25,6 +26,7 @@ export function GoogleMapSection({
   onLocationSelect,
   routeSegments,
   isRouteConfirmed,
+  onSegmentDurationsChange,
 }: GoogleMapSectionProps) {
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<google.maps.Map | null>(null)
@@ -59,6 +61,8 @@ export function GoogleMapSection({
     })
     setSegmentDurations([])
     setTotalDuration('')
+    onSegmentDurationsChange?.([])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   useEffect(() => {
@@ -212,6 +216,7 @@ export function GoogleMapSection({
 
       setDirectionsBySegment(results)
       setSegmentDurations(durations)
+      onSegmentDurationsChange?.(durations)
 
       if (totalSeconds > 0) {
         const hours = Math.floor(totalSeconds / 3600)
@@ -229,7 +234,7 @@ export function GoogleMapSection({
     <section className={styles.mapSection}>
       {isRouteConfirmed && (totalDuration || segmentDurations.length > 0) && (
         <div className={styles.routeSummary}>
-          <div className={styles.routeSummaryTitle}>ルート情報</div>
+          <div className={styles.routeSummaryTitle}>ルート情報（移動時間は目安です。下の欄で修正できます）</div>
           <div className={styles.routeSummaryList}>
             {segmentDurations.map((segment) => {
               const from = locations.find((location) => location.id === segment.fromLocationId)
@@ -257,7 +262,7 @@ export function GoogleMapSection({
                     <span>{to.name}</span>
                   </div>
                   <div className={styles.routeSummaryMode}>{modeLabel}</div>
-                  <div className={styles.routeSummaryDuration}>{segment.durationText}</div>
+                  <div className={styles.routeSummaryDuration}>目安 {segment.durationText}</div>
                 </div>
               )
             })}

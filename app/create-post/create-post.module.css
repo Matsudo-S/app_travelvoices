@@ -73,3 +73,71 @@
   .bodyTextarea { height: 300px; }
   .bodyPreviewLabel { line-height: 1.6; }
 }
+
+/* 訪問履歴（ルートマップ） */
+.routeSection { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.routeSectionHeader { display: flex; flex-direction: column; gap: 4px; }
+.routeSectionTitle { font-family: var(--font-display); font-size: 1.25rem; margin: 0; }
+.routeSectionSubtitle { color: var(--muted); font-size: .88rem; line-height: 1.7; margin: 0; }
+.routeSectionContent { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; align-items: start; min-width: 0; }
+.routeMainColumn, .routeSideColumn { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.routeCard { border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 16px; min-width: 0; box-sizing: border-box; }
+.routeCardHeader { font-weight: 600; font-size: .95rem; margin-bottom: 12px; }
+.mapSection { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.mapContainer { position: relative; width: 100%; height: 340px; border-radius: 10px; overflow: hidden; background: var(--paper); }
+.map { width: 100%; height: 100%; }
+.mapOverlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(247,243,236,.9); padding: 16px; box-sizing: border-box; }
+.mapOverlayContent { text-align: center; color: var(--ink-soft); font-size: .9rem; line-height: 1.7; }
+.spinner { display: inline-block; width: 28px; height: 28px; border: 3px solid var(--line); border-top-color: var(--sea); border-radius: 50%; animation: routeSpin 1s linear infinite; }
+@keyframes routeSpin { to { transform: rotate(360deg); } }
+.errorMessage { color: var(--persimmon); font-size: .88rem; line-height: 1.7; margin: 8px 0 0; }
+.routeSummary { border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--paper-soft); }
+.routeSummaryTitle { font-weight: 600; font-size: .9rem; margin-bottom: 10px; line-height: 1.6; }
+.routeSummaryList { display: flex; flex-direction: column; gap: 8px; }
+.routeSummaryRow { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; font-size: .88rem; }
+.routeSummaryPath { display: flex; gap: 6px; align-items: center; min-width: 0; word-break: break-word; }
+.routeSummaryArrow { color: var(--muted); }
+.routeSummaryMode { color: var(--ink-soft); }
+.routeSummaryDuration { font-weight: 600; color: var(--sea); }
+.routeSummaryTotal { display: flex; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); font-size: .9rem; }
+.routeSummaryLabel { color: var(--muted); }
+.routeSummaryValue { font-weight: 600; }
+.formWrapper { display: flex; flex-direction: column; gap: 8px; }
+.formLabel { font-weight: 600; font-size: .92rem; }
+.autocompleteWrapper { position: relative; }
+.formInput { width: 100%; box-sizing: border-box; font-size: 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font-family: var(--font-body); }
+.predictions { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 20; background: #fff; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 12px 32px rgba(29,36,33,.14); overflow: hidden; }
+.predictionItem { display: flex; gap: 10px; align-items: flex-start; width: 100%; min-height: 48px; padding: 12px 14px; border: none; border-bottom: 1px solid var(--line); background: #fff; text-align: left; cursor: pointer; box-sizing: border-box; }
+.predictionItem:last-child { border-bottom: none; }
+.predictionItemActive { background: var(--paper-soft); }
+.predictionIcon { flex-shrink: 0; }
+.predictionContent { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.predictionTitle { font-size: .95rem; color: var(--ink); word-break: break-word; }
+.predictionSubtitle { font-size: .82rem; color: var(--muted); word-break: break-word; }
+.formHint { color: var(--muted); font-size: .82rem; line-height: 1.6; margin: 0; }
+.routeListWrapper { display: flex; flex-direction: column; gap: 12px; }
+.routeListEmpty { text-align: center; color: var(--muted); font-size: .9rem; line-height: 1.8; padding: 20px 8px; }
+.routeListEmpty p { margin: 8px 0 4px; }
+.routeListEmptyIcon { font-size: 1.6rem; }
+.routeConfirmBox { display: flex; flex-direction: column; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--paper-soft); font-size: .9rem; line-height: 1.7; }
+.routeConfirmBox p { margin: 0; }
+.routeConfirmButton { min-height: 48px; border: none; border-radius: 999px; background: var(--sea); color: #fff; font-size: .95rem; font-weight: 600; cursor: pointer; }
+.travelModeBox { display: flex; flex-direction: column; gap: 10px; }
+.travelModeTitle { font-weight: 600; font-size: .9rem; }
+.travelModeList { display: flex; flex-direction: column; gap: 10px; }
+.travelModeItem { display: flex; flex-direction: column; gap: 6px; font-size: .88rem; }
+.travelModePath { word-break: break-word; line-height: 1.6; }
+.travelModeSelect { width: 100%; box-sizing: border-box; min-height: 48px; font-size: 16px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); font-family: var(--font-body); }
+.routeList { display: flex; flex-direction: column; gap: 10px; }
+.routeListItem { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; background: #fff; cursor: pointer; min-width: 0; box-sizing: border-box; }
+.routeListItemActive { border-color: var(--sea); }
+.routeListItemHeader { display: flex; gap: 10px; align-items: center; }
+.routeListIndex { flex-shrink: 0; width: 26px; height: 26px; border-radius: 50%; background: var(--sea); color: #fff; font-size: .82rem; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; }
+.routeListTitle { flex: 1; min-width: 0; font-weight: 600; word-break: break-word; }
+.routeListDelete { flex-shrink: 0; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--muted); font-size: .85rem; cursor: pointer; }
+.routeListAddress { color: var(--ink-soft); font-size: .85rem; line-height: 1.6; margin: 8px 0 0; word-break: break-word; }
+.routeListMeta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: .8rem; margin-top: 6px; }
+@media (max-width: 860px) {
+  .routeSectionContent { grid-template-columns: 1fr; }
+  .mapContainer { height: 280px; }
+}

@@ -5,6 +5,20 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
 }))
 
+jest.mock('./components/route-map/RouteMapSection', () => ({
+  __esModule: true,
+  default: ({ onChange }: { onChange?: (l: unknown[], s: unknown[], d: unknown[]) => void }) => (
+    <button type="button" onClick={() => onChange?.(
+      [
+        { id: 'a', name: '川平湾', lat: 24.45, lng: 124.14, address: '', visitedDate: '2026-02-19' },
+        { id: 'b', name: '石垣市街地', lat: 24.34, lng: 124.16, address: '', visitedDate: '2026-02-19' },
+      ],
+      [{ fromLocationId: 'a', toLocationId: 'b', travelMode: 'DRIVING' }],
+      [{ fromLocationId: 'a', toLocationId: 'b', durationText: '約25分' }],
+    )}>訪問履歴を記録する（テスト）</button>
+  ),
+}))
+
 jest.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
     auth: { getUser: () => Promise.resolve({ data: { user: { id: 'user-1' } } }) },
@@ -25,5 +39,20 @@ describe('PostEditor', () => {
     fireEvent.change(textarea, { target: { value: '## 川平湾\nきれいでした' } })
     expect(screen.getByRole('heading', { name: '川平湾' })).toBeInTheDocument()
     expect(screen.getByText('きれいでした')).toBeInTheDocument()
+  })
+})
+
+describe('PostEditor 訪問履歴と本文', () => {
+  it('本文欄が訪問履歴より前にあり、移動時間（目安）を修正できる', async () => {
+    render(<PostEditor />)
+    const body = await screen.findByLabelText('本文')
+    const visit = screen.getByText('訪問履歴・行ったスポット（Googleマップ）')
+    expect(body.compareDocumentPosition(visit) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '訪問履歴を記録する（テスト）' }))
+    const duration = await screen.findByLabelText('石垣市街地への移動時間')
+    expect(duration).toHaveValue('約25分')
+    fireEvent.change(duration, { target: { value: '車で約40分（渋滞）' } })
+    expect(duration).toHaveValue('車で約40分（渋滞）')
   })
 })

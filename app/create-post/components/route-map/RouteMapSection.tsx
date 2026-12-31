@@ -3,10 +3,17 @@
 import GoogleMapSection from './GoogleMapSection'
 import LocationForm from './LocationForm'
 import RouteList from './RouteList'
+import { useEffect, useState } from 'react'
 import { useLocations } from './hooks/useLocations'
+import type { Location, RouteSegment, SegmentDuration } from './types'
 import styles from '../../create-post.module.css'
 
-export default function RouteMapSection() {
+interface RouteMapSectionProps {
+  onChange?: (locations: Location[], segments: RouteSegment[], durations: SegmentDuration[]) => void
+}
+
+export default function RouteMapSection({ onChange }: RouteMapSectionProps) {
+  const [durations, setDurations] = useState<SegmentDuration[]>([])
   const {
     locations,
     selectedLocation,
@@ -20,12 +27,18 @@ export default function RouteMapSection() {
     updateRouteSegment,
   } = useLocations()
 
+  useEffect(() => {
+    onChange?.(locations, routeSegments, durations)
+    // onChangeは親でuseCallback安定化されている前提
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locations, routeSegments, durations])
+
   return (
     <section className={styles.routeSection}>
       <div className={styles.routeSectionHeader}>
-        <h2 className={styles.routeSectionTitle}>ルートマップを作成する</h2>
+        <h2 className={styles.routeSectionTitle}>訪問履歴（行ったスポット）</h2>
         <p className={styles.routeSectionSubtitle}>
-          行った場所を登録し、移動手段を設定して自分だけのルートを作りましょう。
+          行った場所を登録すると、記事のスポットと地図にそのまま反映されます。移動時間は目安で、下の欄で修正できます。
         </p>
       </div>
 
@@ -39,6 +52,7 @@ export default function RouteMapSection() {
               onLocationSelect={setSelectedLocation}
               routeSegments={routeSegments}
               isRouteConfirmed={isRouteConfirmed}
+              onSegmentDurationsChange={setDurations}
             />
           </div>
 

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { PRICE_OPTIONS, formatPrice, isValidPrice } from '@/lib/price'
@@ -21,7 +21,13 @@ const TOOLBAR: { action: MarkdownAction; label: string; title: string }[] = [
   { action: 'link', label: 'リンク', title: 'リンクを入れる' },
   { action: 'divider', label: '区切り線', title: '区切り線を入れる' },
 ]
+import RouteMapSection from './components/route-map/RouteMapSection'
+import type { Location, RouteSegment, SegmentDuration } from './components/route-map/types'
 import styles from './create-post.module.css'
+
+const TRAVEL_MODE_LABEL: Record<string, string> = {
+  WALKING: '徒歩', DRIVING: '車', TRANSIT: '公共交通機関', BICYCLING: '自転車',
+}
 
 const MAX_IMAGES = 10
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024
@@ -44,9 +50,33 @@ export default function PostEditor() {
   const [highlights, setHighlights] = useState<string[]>([''])
   const [itinerary, setItinerary] = useState<ItineraryDay[]>([{ title: '', detail: '' }])
   const [spots, setSpots] = useState<Spot[]>([{ name: '', url: '', note: '' }])
+  const [routeSpots, setRouteSpots] = useState<(Spot & { id: string })[]>([])
+  const spotEditsRef = useRef<Record<string, { note?: string; durationText?: string; durationEdited?: boolean }>>({})
   const [images, setImages] = useState<File[]>([])
   const [saving, setSaving] = useState(false)
   const [preview, setPreview] = useState(false)
+
+  const handleRouteChange = useCallback(
+    (locations: Location[], segments: RouteSegment[], durations: SegmentDuration[]) => {
+      setRouteSpots(locations.map((loc, i) => {
+        const edit = spotEditsRef.current[loc.id] ?? {}
+        const segment = i > 0 ? segments.find((seg) => seg.toLocationId === loc.id) : undefined
+        const auto = i > 0 ? durations.find((d) => d.toLocationId === loc.id)?.durationText : undefined
+        return {
+          id: loc.id,
+          name: loc.name,
+          url: '',
+          note: edit.note ?? loc.description ?? '',
+          durationText: edit.durationEdited ? (edit.durationText ?? '') : (auto ?? edit.durationText ?? ''),
+          travelMode: segment ? TRAVEL_MODE_LABEL[segment.travelMode] : undefined,
+          lat: loc.lat,
+          lng: loc.lng,
+          visitedDate: loc.visitedDate,
+        }
+      }))
+    },
+    [],
+  )
 
   useEffect(() => {
     createClient().auth.getUser().then(({ data }) => {
@@ -63,6 +93,16 @@ export default function PostEditor() {
         <LoginButton />
       </div>
     )
+  }
+
+  const editRouteSpot = (id: string, patch: { note?: string; durationText?: string }) => {
+    const prev = spotEditsRef.current[id] ?? {}
+    spotEditsRef.current[id] = {
+      ...prev,
+      ...patch,
+      durationEdited: patch.durationText !== undefined ? true : prev.durationEdited,
+    }
+    setRouteSpots((list) => list.map((sp) => (sp.id === id ? { ...sp, ...patch } : sp)))
   }
 
   const insertMarkdown = (action: MarkdownAction) => {
@@ -130,8 +170,17 @@ export default function PostEditor() {
         itinerary: itinerary
           .map((d) => ({ title: d.title.trim(), detail: d.detail.trim() }))
           .filter((d) => d.title || d.detail),
-        spots: spots
-          .map((s) => ({ name: s.name.trim(), url: s.url.trim(), note: s.note.trim() }))
+        spots: (routeSpots.length > 0 ? routeSpots : spots)
+          .map((s) => ({
+            name: s.name.trim(),
+            url: s.url.trim(),
+            note: s.note.trim(),
+            durationText: s.durationText?.trim() || undefined,
+            travelMode: s.travelMode || undefined,
+            lat: s.lat,
+            lng: s.lng,
+            visitedDate: s.visitedDate || undefined,
+          }))
           .filter((s) => s.name),
         image_urls: imageUrls,
         total_cost: totalCost === '' ? null : Number(totalCost),
@@ -204,79 +253,8 @@ export default function PostEditor() {
         {price > 0 && <span className={styles.note}>有料記事では、購入前に最初の2件だけ表示されます。</span>}
       </div>
 
-      <div className={styles.field}>
-        <span className={styles.label}>行程</span>
-        {itinerary.map((day, i) => (
-          <div key={i} className={styles.subCard}>
-            <div className={styles.inlineRow}>
-              <input className={styles.input} value={day.title} maxLength={80}
-                onChange={(e) => setItinerary(itinerary.map((v, j) => (j === i ? { ...v, title: e.target.value } : v)))}
-                placeholder={`例: ${i + 1}日目・川平湾と市街地`} />
-              {itinerary.length > 1 && (
-                <button type="button" className={styles.removeButton} aria-label="行程を削除"
-                  onClick={() => setItinerary(itinerary.filter((_, j) => j !== i))}>削除</button>
-              )}
-            </div>
-            <textarea className={styles.textarea} rows={3} value={day.detail}
-              onChange={(e) => setItinerary(itinerary.map((v, j) => (j === i ? { ...v, detail: e.target.value } : v)))}
-              placeholder="その日の動き、移動手段、かかった時間など" />
-          </div>
-        ))}
-        <button type="button" className={styles.addButton}
-          onClick={() => setItinerary([...itinerary, { title: '', detail: '' }])}>＋ 日を追加</button>
-      </div>
-
-      <div className={styles.field}>
-        <span className={styles.label}>行ったスポット（Googleマップ）</span>
-        {spots.map((spot, i) => (
-          <div key={i} className={styles.subCard}>
-            <div className={styles.inlineRow}>
-              <input className={styles.input} value={spot.name} maxLength={80}
-                onChange={(e) => setSpots(spots.map((v, j) => (j === i ? { ...v, name: e.target.value } : v)))}
-                placeholder="例: 川平湾" />
-              {spots.length > 1 && (
-                <button type="button" className={styles.removeButton} aria-label="スポットを削除"
-                  onClick={() => setSpots(spots.filter((_, j) => j !== i))}>削除</button>
-              )}
-            </div>
-            <input className={styles.input} value={spot.url} inputMode="url"
-              onChange={(e) => setSpots(spots.map((v, j) => (j === i ? { ...v, url: e.target.value } : v)))}
-              placeholder="GoogleマップのURL（任意。空欄なら名前で検索）" />
-            <input className={styles.input} value={spot.note} maxLength={160}
-              onChange={(e) => setSpots(spots.map((v, j) => (j === i ? { ...v, note: e.target.value } : v)))}
-              placeholder="メモ（例: 朝9時前なら駐車場が空いていました）" />
-          </div>
-        ))}
-        <button type="button" className={styles.addButton}
-          onClick={() => setSpots([...spots, { name: '', url: '', note: '' }])}>＋ スポットを追加</button>
-      </div>
-
-      <div className={styles.field}>
-        <span className={styles.label}>旅の画像（最大{MAX_IMAGES}枚）</span>
-        <input ref={fileInputRef} className={styles.input} type="file" accept="image/*" multiple
-          onChange={(e) => onPickImages(e.target.files)} />
-        {images.length > 0 && (
-          <ul className={styles.imageList}>
-            {images.map((f, i) => (
-              <li key={i} className={styles.inlineRow}>
-                <span className={styles.imageName}>{f.name}</span>
-                <button type="button" className={styles.removeButton} aria-label="画像を削除"
-                  onClick={() => setImages(images.filter((_, j) => j !== i))}>削除</button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      <label className={styles.field}>
-        <span className={styles.label}>費用の目安（任意・円）</span>
-        <input className={styles.input} type="number" min={0} inputMode="numeric"
-          value={totalCost} onChange={(e) => setTotalCost(e.target.value)}
-          placeholder="例: 120000（家族3人の合計など）" />
-      </label>
-
       <div className={`${styles.field} ${styles.bodyField}`}>
-        <span className={styles.label}>本文（Markdownで書けます）</span>
+        <span className={styles.label}>記事本文（ここに旅の記録を書きます・Markdown可）</span>
         <div className={styles.bodyEditor}>
           <div className={styles.bodyWrite}>
             <div className={styles.toolbar} aria-label="装飾ボタン">
@@ -309,6 +287,113 @@ export default function PostEditor() {
           </div>
         </div>
       </div>
+      <div className={styles.field}>
+        <span className={styles.label}>行程</span>
+        {itinerary.map((day, i) => (
+          <div key={i} className={styles.subCard}>
+            <div className={styles.inlineRow}>
+              <input className={styles.input} value={day.title} maxLength={80}
+                onChange={(e) => setItinerary(itinerary.map((v, j) => (j === i ? { ...v, title: e.target.value } : v)))}
+                placeholder={`例: ${i + 1}日目・川平湾と市街地`} />
+              {itinerary.length > 1 && (
+                <button type="button" className={styles.removeButton} aria-label="行程を削除"
+                  onClick={() => setItinerary(itinerary.filter((_, j) => j !== i))}>削除</button>
+              )}
+            </div>
+            <textarea className={styles.textarea} rows={3} value={day.detail}
+              onChange={(e) => setItinerary(itinerary.map((v, j) => (j === i ? { ...v, detail: e.target.value } : v)))}
+              placeholder="その日の動き、移動手段、かかった時間など" />
+          </div>
+        ))}
+        <button type="button" className={styles.addButton}
+          onClick={() => setItinerary([...itinerary, { title: '', detail: '' }])}>＋ 日を追加</button>
+      </div>
+
+      <div className={styles.field}>
+        <span className={styles.label}>訪問履歴・行ったスポット（Googleマップ）</span>
+        <RouteMapSection onChange={handleRouteChange} />
+        {routeSpots.length > 0 ? (
+          <div className={styles.field}>
+            <span className={styles.note}>
+              移動時間は自動計算の目安です。実際の時間に合わせて修正できます。ここで直した内容が記事に表示されます。
+            </span>
+            {routeSpots.map((spot, i) => (
+              <div key={spot.id} className={styles.subCard}>
+                <span className={styles.label}>{i + 1}. {spot.name}</span>
+                {i > 0 && (
+                  <label className={styles.field}>
+                    <span className={styles.note}>
+                      前のスポットからの移動時間（目安{spot.travelMode ? `・${spot.travelMode}` : ''}／修正できます）
+                    </span>
+                    <input className={styles.input} value={spot.durationText ?? ''} maxLength={40}
+                      aria-label={`${spot.name}への移動時間`}
+                      onChange={(e) => editRouteSpot(spot.id, { durationText: e.target.value })}
+                      placeholder="例: 車で約30分" />
+                  </label>
+                )}
+                <input className={styles.input} value={spot.note} maxLength={160}
+                  aria-label={`${spot.name}のメモ`}
+                  onChange={(e) => editRouteSpot(spot.id, { note: e.target.value })}
+                  placeholder="メモ（例: 朝9時前なら駐車場が空いていました）" />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <>
+            <span className={styles.note}>地図で場所を追加できない場合は、下の欄に手入力でも登録できます。</span>
+      <div className={styles.field}>
+        <span className={styles.label}>スポットを手入力（任意）</span>
+        {spots.map((spot, i) => (
+          <div key={i} className={styles.subCard}>
+            <div className={styles.inlineRow}>
+              <input className={styles.input} value={spot.name} maxLength={80}
+                onChange={(e) => setSpots(spots.map((v, j) => (j === i ? { ...v, name: e.target.value } : v)))}
+                placeholder="例: 川平湾" />
+              {spots.length > 1 && (
+                <button type="button" className={styles.removeButton} aria-label="スポットを削除"
+                  onClick={() => setSpots(spots.filter((_, j) => j !== i))}>削除</button>
+              )}
+            </div>
+            <input className={styles.input} value={spot.url} inputMode="url"
+              onChange={(e) => setSpots(spots.map((v, j) => (j === i ? { ...v, url: e.target.value } : v)))}
+              placeholder="GoogleマップのURL（任意。空欄なら名前で検索）" />
+            <input className={styles.input} value={spot.note} maxLength={160}
+              onChange={(e) => setSpots(spots.map((v, j) => (j === i ? { ...v, note: e.target.value } : v)))}
+              placeholder="メモ（例: 朝9時前なら駐車場が空いていました）" />
+          </div>
+        ))}
+        <button type="button" className={styles.addButton}
+          onClick={() => setSpots([...spots, { name: '', url: '', note: '' }])}>＋ スポットを追加</button>
+      </div>
+
+          </>
+        )}
+      </div>
+
+      <div className={styles.field}>
+        <span className={styles.label}>旅の画像（最大{MAX_IMAGES}枚）</span>
+        <input ref={fileInputRef} className={styles.input} type="file" accept="image/*" multiple
+          onChange={(e) => onPickImages(e.target.files)} />
+        {images.length > 0 && (
+          <ul className={styles.imageList}>
+            {images.map((f, i) => (
+              <li key={i} className={styles.inlineRow}>
+                <span className={styles.imageName}>{f.name}</span>
+                <button type="button" className={styles.removeButton} aria-label="画像を削除"
+                  onClick={() => setImages(images.filter((_, j) => j !== i))}>削除</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <label className={styles.field}>
+        <span className={styles.label}>費用の目安（任意・円）</span>
+        <input className={styles.input} type="number" min={0} inputMode="numeric"
+          value={totalCost} onChange={(e) => setTotalCost(e.target.value)}
+          placeholder="例: 120000（家族3人の合計など）" />
+      </label>
+
       <label className={styles.field}>
         <span className={styles.label}>価格</span>
         <select className={styles.select} value={price}

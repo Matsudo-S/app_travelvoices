@@ -9,6 +9,13 @@ export interface Spot {
   name: string
   url: string
   note: string
+  /** 前のスポットからの移動時間（目安。作者が修正した値もここに入る） */
+  durationText?: string
+  /** 前のスポットからの移動手段ラベル（徒歩/車/公共交通機関/自転車） */
+  travelMode?: string
+  lat?: number
+  lng?: number
+  visitedDate?: string
 }
 
 export interface PostContent {
@@ -53,6 +60,11 @@ export function normalizePostContent(raw: unknown): PostContent {
           name: typeof x.name === 'string' ? x.name : '',
           url: typeof x.url === 'string' ? x.url : '',
           note: typeof x.note === 'string' ? x.note : '',
+          durationText: typeof x.durationText === 'string' ? x.durationText : undefined,
+          travelMode: typeof x.travelMode === 'string' ? x.travelMode : undefined,
+          lat: typeof x.lat === 'number' ? x.lat : undefined,
+          lng: typeof x.lng === 'number' ? x.lng : undefined,
+          visitedDate: typeof x.visitedDate === 'string' ? x.visitedDate : undefined,
         }))
         .filter((x) => x.name.trim() !== '')
     : []
