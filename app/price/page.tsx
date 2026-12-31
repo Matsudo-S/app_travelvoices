@@ -73,9 +73,9 @@ export default async function PricePage({
             <div className={styles.feeBox}>
               <h3>手数料について</h3>
               <ul>
-                <li>決済手数料: 3.6%（Stripe決済の場合）</li>
-                <li>プラットフォーム手数料: 10%</li>
-                <li>例：¥500の記事の場合、手数料合計¥68、投稿者への支払い¥432</li>
+                <li>手数料合計: 20%（Stripe決済手数料込み）</li>
+                <li>投稿者の取り分: 80%</li>
+                <li>例：¥500の記事の場合、手数料¥100、投稿者への支払い¥400</li>
               </ul>
             </div>
           </div>

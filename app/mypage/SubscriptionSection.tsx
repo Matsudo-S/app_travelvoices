@@ -8,6 +8,8 @@ import { useToast } from '@/hooks/useToast'
 import Toast from '@/components/ui/toast/toast'
 import { PREMIUM_MEMBERSHIP_PRICE } from '@/lib/price'
 import type { PlatformMembership } from '@/lib/membership'
+import type { ConnectStatus } from '@/lib/connect'
+import PayoutSection from './PayoutSection'
 import styles from './mypage.module.css'
 
 export interface MySubscription {
@@ -26,9 +28,11 @@ interface Props {
   subscriberCount: number
   subscriptions: MySubscription[]
   membership?: PlatformMembership | null
+  connectStatus?: ConnectStatus
+  hasPaidPosts?: boolean
 }
 
-export default function SubscriptionSection({ userId, subscriptionPrice, subscriberCount, subscriptions, membership }: Props) {
+export default function SubscriptionSection({ userId, subscriptionPrice, subscriberCount, subscriptions, membership, connectStatus = 'not_started', hasPaidPosts = false }: Props) {
   const { toast, showToast } = useToast()
   const [price, setPrice] = useState<string>(subscriptionPrice ? String(subscriptionPrice) : '')
   const [savedPrice, setSavedPrice] = useState<string>(subscriptionPrice ? String(subscriptionPrice) : '')
@@ -175,6 +179,11 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
         </div>
       )}
 
+      <PayoutSection
+        status={connectStatus}
+        hasPaidContent={Boolean(subscriptionPrice) || hasPaidPosts}
+      />
+
       <div className={styles.priceSettingCard}>
         <div className={styles.priceSettingHeader}>
           <h3 className={styles.priceSettingTitle}>月額価格を設定</h3>
@@ -184,6 +193,11 @@ export default function SubscriptionSection({ userId, subscriptionPrice, subscri
               : '現在：受け付けていません'}
           </span>
         </div>
+        {connectStatus !== 'enabled' && (
+          <p className={styles.priceDirtyNote}>
+            月額プランの売上を受け取るには、上記の「売上金の受け取り設定」の完了が必要です。
+          </p>
+        )}
         <p className={styles.sectionNote}>
           購読者が毎月支払う金額です。価格を設定すると、読者が月額で購読して、あなたの有料記事をすべて読めるようになります。「受け付けない」も選べます。現在の購読者は{subscriberCount}人です。
         </p>

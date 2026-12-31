@@ -32,7 +32,7 @@ export default function FAQPage() {
             <div style={{ marginBottom: '2rem' }}>
               <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#2a2a2a' }}>Q. 手数料はどのくらいかかりますか？</h2>
               <p style={{ fontSize: '1.1rem', lineHeight: '1.8', color: '#555', paddingLeft: '1rem' }}>
-                A. 決済手数料3.6%（Stripe決済の場合）とプラットフォーム手数料10%がかかります。例：¥500の記事の場合、手数料合計¥68、投稿者への支払い¥432となります。
+                A. 手数料は合計20%（Stripe決済手数料込み）で、投稿者の取り分は80%です。例：¥500の記事の場合、手数料¥100、投稿者への支払い¥400となります。
               </p>
             </div>
 
