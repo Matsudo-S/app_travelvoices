@@ -60,3 +60,14 @@
     padding: 2rem 1.25rem;
   }
 }
+
+.counts { display: flex; gap: 20px; justify-content: center; color: #5c665f; margin: 4px 0 0; }
+.counts strong { color: #1d2421; }
+.followWrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 8px; }
+.followButton, .followingButton {
+  min-height: 44px; padding: 10px 32px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer;
+}
+.followButton { border: 1px solid #0e5a5a; background: #0e5a5a; color: #fffdf8; }
+.followingButton { border: 1px solid #e3ddd2; background: #fffdf8; color: #1d2421; }
+.followButton:disabled, .followingButton:disabled { opacity: 0.6; cursor: default; }
+.followError { color: #b3261e; font-size: 0.9rem; margin: 0; }

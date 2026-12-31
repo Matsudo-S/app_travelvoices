@@ -3,6 +3,7 @@ import LoginButton from '@/components/ui/login-button/LoginButton'
 import styles from './mypage.module.css'
 import { createClient } from '@/lib/supabase/server'
 import ProfileEditor from './ProfileEditor'
+import MyPageShell from './MyPageShell'
 
 const MyPage = async () => {
   const supabase = await createClient()
@@ -46,6 +47,7 @@ const MyPage = async () => {
       <div className={styles.pageWrapper}>
         <div className={styles.pageContainer}>
           <h1 className={styles.pageTitle}>マイページ</h1>
+          <MyPageShell profileEditor={(
           <section className={styles.section}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>プロフィール</h2>
@@ -61,6 +63,7 @@ const MyPage = async () => {
               avatarUrl={avatarUrl}
             />
           </section>
+          )} />
         </div>
       </div>
     </Layout>

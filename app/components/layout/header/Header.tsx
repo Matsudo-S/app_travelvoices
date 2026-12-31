@@ -4,10 +4,10 @@ import Link from 'next/link'
 import React, { useState, useEffect } from 'react'
 import styles from './header.module.css'
 import AuthClientButton from '../../../auth/AuthClientButton'
+import ProfileMenu from './ProfileMenu'
 import Hamburger from '../../ui/hamburger/Hamburger'
 import Drawer from '../../ui/drawer/Drawer'
 import { createClient } from '@/lib/supabase/client'
-import { NavigationItem } from '../../../types/navigation'
 import { footerNavigationItems, footerSocialItems, footerSocialIcons } from '../footer/Footer'
 
 const Header = () => {
@@ -15,15 +15,10 @@ const Header = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
 
-  // ログイン後のナビゲーションアイテム
-  const profileItem: NavigationItem = { href: '/dashboard', mainText: 'プロフィール', subText: 'Profile', showInDrawer: true }
-  
   // ドロワーメニューに表示するアイテムをフィルタリング（Footerのナビゲーションデータを使用）
   const drawerNavigationItems = footerNavigationItems.filter(item => item.showInDrawer)
   const drawerSocialItems = footerSocialItems.filter(item => item.showInDrawer)
   
-  // ログイン後のドロワーメニューアイテム
-  const drawerProfileItems = user ? [profileItem] : []
 
   useEffect(() => {
     const supabase = createClient()
@@ -72,7 +67,15 @@ const Header = () => {
         </Link>
         <div className={styles['header__nav-items']}>
           <div className={styles['header__auth-button']}>
-            <AuthClientButton initialUserId={user?.id ?? null} />
+            {user ? (
+              <ProfileMenu
+                userId={user.id}
+                fallbackName={user.user_metadata?.full_name || user.user_metadata?.name || ''}
+                fallbackAvatarUrl={user.user_metadata?.avatar_url || ''}
+              />
+            ) : (
+              <AuthClientButton initialUserId={null} />
+            )}
           </div>
           <Link href="/search" className={`${styles['header__link']} ${styles['header__link--underline']}`}>
             <span>
@@ -98,20 +101,12 @@ const Header = () => {
               <div className={styles['header__item-sub']}>料金プラン</div>
             </span>
           </Link>
-          {user && (
-            <Link href={profileItem.href} className={`${styles['header__link']} ${styles['header__link--underline']}`}>
-              <span>
-                <div className={styles['header__item-main']}>{profileItem.mainText}</div>
-                <div className={styles['header__item-sub']}>{profileItem.subText}</div>
-              </span>
-            </Link>
-          )}
             <div className={`${styles['header__hamburger']} ${isDrawerOpen ? styles['is-active'] : ''}`}>
               <Hamburger isActive={isDrawerOpen} onClick={toggleDrawer} />
             </div>
         </div>
       </div>
-      <Drawer isOpen={isDrawerOpen} onClose={closeDrawer} navigationItems={[...drawerNavigationItems, ...drawerProfileItems]} socialItems={drawerSocialItems} socialIcons={footerSocialIcons} />
+      <Drawer isOpen={isDrawerOpen} onClose={closeDrawer} navigationItems={drawerNavigationItems} socialItems={drawerSocialItems} socialIcons={footerSocialIcons} />
     </header>
   )
 }

@@ -2,6 +2,8 @@ import { notFound } from 'next/navigation'
 import Layout from '../../components/layout/Layout'
 import { createClient } from '@/lib/supabase/server'
 import styles from './profile.module.css'
+import FollowButton from './FollowButton'
+import { getFollowCounts } from '@/lib/follows'
 
 export default async function PublicProfilePage({
   params,
@@ -19,6 +21,7 @@ export default async function PublicProfilePage({
   if (!profile) notFound()
 
   const displayName = profile.display_name?.trim() || '表示名未設定'
+  const counts = await getFollowCounts(supabase, userId)
 
   return (
     <Layout>
@@ -34,6 +37,11 @@ export default async function PublicProfilePage({
           )}
           <h1 className={styles.name}>{displayName}</h1>
           <p className={styles.bio}>{profile.bio?.trim() || '自己紹介はまだありません。'}</p>
+          <p className={styles.counts}>
+            <span><strong>{counts.following}</strong> フォロー中</span>
+            <span><strong>{counts.followers}</strong> フォロワー</span>
+          </p>
+          <FollowButton targetUserId={userId} />
         </article>
       </div>
     </Layout>
