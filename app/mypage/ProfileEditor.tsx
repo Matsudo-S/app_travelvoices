@@ -30,17 +30,26 @@ const ProfileEditor = ({ userId, displayName, bio, email, avatarUrl }: ProfileEd
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
   const saveProfile = async (nextAvatarUrl: string) => {
-    const { error } = await supabase.from('profiles').upsert(
-      {
-        user_id: userId,
-        email,
-        display_name: name.trim(),
-        bio: bioText.trim(),
-        avatar_url: nextAvatarUrl || null,
-      },
-      { onConflict: 'user_id' },
-    )
-    if (error) throw error
+    const payload = {
+      email,
+      display_name: name.trim(),
+      bio: bioText.trim(),
+      avatar_url: nextAvatarUrl || null,
+    }
+    // upsert (insert ... on conflict) はテーブル全体のSELECT権限を要求し、
+    // emailを公開selectから外す列権限設計と衝突するため、update→insertで行う。
+    const { data: updated, error: updateError } = await supabase
+      .from('profiles')
+      .update(payload)
+      .eq('user_id', userId)
+      .select('user_id')
+    if (updateError) throw updateError
+    if (!updated || updated.length === 0) {
+      const { error: insertError } = await supabase
+        .from('profiles')
+        .insert({ user_id: userId, ...payload })
+      if (insertError) throw insertError
+    }
   }
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {

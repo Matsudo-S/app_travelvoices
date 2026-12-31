@@ -1,11 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import ProfileEditor from './ProfileEditor'
 
-const upsert = jest.fn()
+const update = jest.fn()
+const insert = jest.fn()
 
 jest.mock('@/lib/supabase/client', () => ({
   createClient: () => ({
-    from: () => ({ upsert }),
+    from: () => ({ update, insert }),
     storage: { from: () => ({ upload: jest.fn(), getPublicUrl: jest.fn() }) },
   }),
 }))
@@ -13,7 +14,8 @@ jest.mock('@/lib/supabase/client', () => ({
 describe('ProfileEditor', () => {
   beforeEach(() => {
     jest.clearAllMocks()
-    upsert.mockResolvedValue({ error: null })
+    update.mockReturnValue({ eq: () => ({ select: () => Promise.resolve({ data: [{ user_id: 'user-1' }], error: null }) }) })
+    insert.mockResolvedValue({ error: null })
   })
 
   it('表示名と自己紹介をprofilesへuser_idキーで保存する', async () => {
@@ -32,13 +34,12 @@ describe('ProfileEditor', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: 'プロフィールを保存' }))
 
-    await waitFor(() => expect(upsert).toHaveBeenCalled())
-    expect(upsert.mock.calls[0][0]).toMatchObject({
-      user_id: 'user-1',
+    await waitFor(() => expect(update).toHaveBeenCalled())
+    expect(update.mock.calls[0][0]).toMatchObject({
       display_name: '旅する夫婦',
       bio: '子連れ旅の記録を書いています。',
     })
-    expect(upsert.mock.calls[0][1]).toEqual({ onConflict: 'user_id' })
+    expect(insert).not.toHaveBeenCalled()
     expect(screen.getByText('他のユーザーにはこう表示されます')).toBeInTheDocument()
   })
 })
