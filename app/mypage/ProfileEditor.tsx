@@ -37,7 +37,6 @@ const ProfileEditor = ({ userId, displayName, bio, email, avatarUrl }: ProfileEd
         display_name: name.trim(),
         bio: bioText.trim(),
         avatar_url: nextAvatarUrl || null,
-        updated_at: new Date().toISOString(),
       },
       { onConflict: 'user_id' },
     )
@@ -71,7 +70,7 @@ const ProfileEditor = ({ userId, displayName, bio, email, avatarUrl }: ProfileEd
       showToast('プロフィール画像を更新しました', 'success')
     } catch (error) {
       console.error('[ProfileEditor] avatar upload failed', error)
-      showToast('画像のアップロードに失敗しました', 'error')
+      showToast(`画像のアップロードに失敗しました（${(error as { message?: string })?.message ?? '不明なエラー'}）`, 'error')
     } finally {
       setIsUploading(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -89,7 +88,7 @@ const ProfileEditor = ({ userId, displayName, bio, email, avatarUrl }: ProfileEd
       showToast('プロフィールを保存しました', 'success')
     } catch (error) {
       console.error('[ProfileEditor] save failed', error)
-      showToast('プロフィールの保存に失敗しました', 'error')
+      showToast(`プロフィールの保存に失敗しました（${(error as { message?: string })?.message ?? '不明なエラー'}）`, 'error')
     } finally {
       setIsSaving(false)
     }
