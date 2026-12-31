@@ -1,104 +1,91 @@
 'use client'
 
 import { useState, useRef, useMemo } from 'react'
+import Link from 'next/link'
 import { createClient } from '@/lib/supabase/client'
-import Image from 'next/image'
 import styles from './mypage.module.css'
 import { useToast } from '@/hooks/useToast'
 import Toast from '@/components/ui/toast/toast'
-import { Database } from '@/lib/database.types'
 
+export const BIO_MAX_LENGTH = 150
+export const DISPLAY_NAME_MAX_LENGTH = 50
+const AVATAR_MAX_BYTES = 5 * 1024 * 1024
 
 interface ProfileEditorProps {
   userId: string
   displayName: string
+  bio: string
   email: string
   avatarUrl: string
 }
 
-const ProfileEditor = ({ userId, displayName, email, avatarUrl }: ProfileEditorProps) => {
+const ProfileEditor = ({ userId, displayName, bio, email, avatarUrl }: ProfileEditorProps) => {
   const supabase = useMemo(() => createClient(), [])
   const { toast, showToast } = useToast()
   const [name, setName] = useState(displayName)
+  const [bioText, setBioText] = useState(bio)
   const [avatar, setAvatar] = useState(avatarUrl)
   const [isSaving, setIsSaving] = useState(false)
   const [isUploading, setIsUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement | null>(null)
 
-  const handleAvatarClick = () => {
-    fileInputRef.current?.click()
+  const saveProfile = async (nextAvatarUrl: string) => {
+    const { error } = await supabase.from('profiles').upsert(
+      {
+        user_id: userId,
+        email,
+        display_name: name.trim(),
+        bio: bioText.trim(),
+        avatar_url: nextAvatarUrl || null,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id' },
+    )
+    if (error) throw error
   }
 
   const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
-
+    if (!file.type.startsWith('image/')) {
+      showToast('画像ファイルを選んでください', 'error')
+      return
+    }
+    if (file.size > AVATAR_MAX_BYTES) {
+      showToast('画像は5MB以下にしてください', 'error')
+      return
+    }
     try {
       setIsUploading(true)
-      const fileExt = file.name.split('.').pop()?.toLowerCase()
-      const filePath = `${userId}/${crypto.randomUUID()}.${fileExt ?? 'png'}`
-
+      const fileExt = file.name.split('.').pop()?.toLowerCase() || 'png'
+      const filePath = `${userId}/${crypto.randomUUID()}.${fileExt}`
       const { error: uploadError } = await supabase.storage
         .from('avatars')
-        .upload(filePath, file, {
-          cacheControl: '3600',
-          upsert: true,
-        })
-
-      if (uploadError) {
-        throw uploadError
-      }
-
+        .upload(filePath, file, { cacheControl: '3600', upsert: true })
+      if (uploadError) throw uploadError
       const {
         data: { publicUrl },
       } = supabase.storage.from('avatars').getPublicUrl(filePath)
-
-      const payload = {
-        id: userId,
-        display_name: name,
-        avatar_url: publicUrl,
-        email,
-      }
-
-      const { error: profileError } = await supabase
-        .from('profiles')
-        .upsert(payload)
-
-      if (profileError) {
-        throw profileError
-      }
-
+      await saveProfile(publicUrl)
       setAvatar(publicUrl)
-      showToast('アバターを更新しました', 'success')
+      showToast('プロフィール画像を更新しました', 'success')
     } catch (error) {
       console.error('[ProfileEditor] avatar upload failed', error)
-      showToast('アバターのアップロードに失敗しました', 'error')
+      showToast('画像のアップロードに失敗しました', 'error')
     } finally {
       setIsUploading(false)
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ''
-      }
+      if (fileInputRef.current) fileInputRef.current.value = ''
     }
   }
 
   const handleSave = async () => {
+    if (!name.trim()) {
+      showToast('表示名を入力してください', 'error')
+      return
+    }
     setIsSaving(true)
     try {
-      const payload = {
-        id: userId,
-        display_name: name,
-        avatar_url: avatar,
-        email,
-      }
-
-      const { error } = await supabase
-        .from('profiles')
-        .upsert(payload)
-
-      if (error) {
-        throw error
-      }
-
+      await saveProfile(avatar)
       showToast('プロフィールを保存しました', 'success')
     } catch (error) {
       console.error('[ProfileEditor] save failed', error)
@@ -110,35 +97,88 @@ const ProfileEditor = ({ userId, displayName, email, avatarUrl }: ProfileEditorP
 
   return (
     <>
-      <div className={styles.profileEditorHeader}>
-        <div className={styles.profileAvatarEditable} onClick={handleAvatarClick}>
-          <Image
-            src={avatar || '/avatars/default-avatar.svg'}
-            alt="プロフィール画像"
-            fill
-            sizes="96px"
-            className={styles.profileAvatarImage}
-          />
-          <div className={styles.profileAvatarOverlay}>{isUploading ? 'アップロード中…' : '画像を変更'}</div>
+      <div className={styles.preview} aria-label="他のユーザーへの表示プレビュー">
+        <p className={styles.previewLabel}>他のユーザーにはこう表示されます</p>
+        <div className={styles.previewCard}>
+          {avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatar} alt="" className={styles.previewAvatar} />
+          ) : (
+            <div className={styles.previewAvatarFallback} aria-hidden="true">
+              {(name.trim() || '旅').slice(0, 1)}
+            </div>
+          )}
+          <div className={styles.previewText}>
+            <p className={styles.previewName}>{name.trim() || '表示名未設定'}</p>
+            <p className={styles.previewBio}>{bioText.trim() || '自己紹介はまだありません。'}</p>
+          </div>
         </div>
+        <Link href={`/profile/${userId}`} className={styles.publicLink}>
+          公開プロフィールページを見る
+        </Link>
+      </div>
+
+      <div className={styles.profileEditorHeader}>
+        <button
+          type="button"
+          className={styles.profileAvatarEditable}
+          onClick={() => fileInputRef.current?.click()}
+          aria-label="プロフィール画像を変更"
+        >
+          {avatar ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={avatar} alt="プロフィール画像" className={styles.profileAvatarImage} />
+          ) : (
+            <span className={styles.avatarFallback} aria-hidden="true">
+              {(name.trim() || '旅').slice(0, 1)}
+            </span>
+          )}
+          <span className={styles.profileAvatarOverlay}>
+            {isUploading ? 'アップロード中…' : '画像を変更'}
+          </span>
+        </button>
         <div className={styles.profileText}>
           <label className={styles.inputLabel} htmlFor="displayName">
-            ユーザー名
+            表示名
           </label>
           <input
             id="displayName"
             type="text"
             className={styles.inputField}
             value={name}
+            maxLength={DISPLAY_NAME_MAX_LENGTH}
             onChange={(event) => setName(event.target.value)}
-            placeholder="ユーザー名を入力"
+            placeholder="例：旅する夫婦"
           />
-          <p className={styles.profileEmail}>{email}</p>
+          <p className={styles.profileEmail}>{email}（メールアドレスは公開されません）</p>
         </div>
       </div>
 
+      <div className={styles.bioField}>
+        <label className={styles.inputLabel} htmlFor="bio">
+          自己紹介
+        </label>
+        <textarea
+          id="bio"
+          className={styles.textareaField}
+          value={bioText}
+          maxLength={BIO_MAX_LENGTH}
+          rows={3}
+          onChange={(event) => setBioText(event.target.value)}
+          placeholder={'例：夫婦と2歳の子どもで旅しています。\n子連れでも無理のない旅の記録を書いています。'}
+        />
+        <p className={styles.charCount}>
+          {bioText.length} / {BIO_MAX_LENGTH}文字
+        </p>
+      </div>
+
       <div className={styles.sectionActions}>
-        <button className={styles.buttonPrimary} onClick={handleSave} disabled={isSaving}>
+        <button
+          type="button"
+          className={styles.buttonPrimary}
+          onClick={handleSave}
+          disabled={isSaving || isUploading}
+        >
           {isSaving ? '保存中…' : 'プロフィールを保存'}
         </button>
       </div>
@@ -149,7 +189,7 @@ const ProfileEditor = ({ userId, displayName, email, avatarUrl }: ProfileEditorP
         accept="image/*"
         className={styles.fileInputHidden}
         onChange={handleFileChange}
-        aria-label="アバター画像をアップロード"
+        aria-label="プロフィール画像をアップロード"
       />
 
       <div className={styles.toastContainer}>
