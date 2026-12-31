@@ -17,3 +17,6 @@ export const SUBSCRIPTION_PRICE_OPTIONS = [
 export function isValidSubscriptionPrice(price: number): boolean {
   return SUBSCRIPTION_PRICE_OPTIONS.includes(price)
 }
+
+// 有料会員（プラットフォーム全体）の月額。個人サブスク上限3000円より上に設定
+export const PREMIUM_MEMBERSHIP_PRICE = 5000

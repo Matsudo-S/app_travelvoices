@@ -11,7 +11,7 @@ export default function FAQPage() {
             <div style={{ marginBottom: '2rem' }}>
               <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#2a2a2a' }}>Q. 無料会員と有料会員の違いは何ですか？</h2>
               <p style={{ fontSize: '1.1rem', lineHeight: '1.8', color: '#555', paddingLeft: '1rem' }}>
-                A. 無料会員は基本記事の閲覧が可能ですが、有料会員では全記事の閲覧、プレミアム記事の閲覧、記事の投稿・販売機能が利用できます。
+                A. 無料会員は基本記事の閲覧が可能ですが、月額¥5,000の有料会員では全記事の閲覧、プレミアム記事の閲覧、記事の投稿・販売機能が利用できます。
               </p>
             </div>
 
@@ -39,7 +39,7 @@ export default function FAQPage() {
             <div style={{ marginBottom: '2rem' }}>
               <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#2a2a2a' }}>Q. 有料会員の解約はどのように行いますか？</h2>
               <p style={{ fontSize: '1.1rem', lineHeight: '1.8', color: '#555', paddingLeft: '1rem' }}>
-                A. マイページの「サブスクリプション設定」から解約手続きを行えます。解約後も現在の請求期間終了までは有料会員の機能をご利用いただけます。
+                A. マイページの「サブスクリプション」から解約手続きを行えます。解約後も現在の請求期間終了までは有料会員の機能をご利用いただけます。
               </p>
             </div>
 
