@@ -6,7 +6,6 @@ import {
   SUBSCRIPTION_PRICE_OPTIONS,
   isValidSubscriptionPrice,
   isSubscribablePrice,
-  PREMIUM_MEMBERSHIP_PRICE,
 } from './price'
 
 describe('price', () => {
@@ -41,9 +40,6 @@ describe('price', () => {
     expect(isSubscribablePrice(50)).toBe(true)
     expect(isSubscribablePrice(3000)).toBe(true)
     expect(isSubscribablePrice(3100)).toBe(false)
-  })
-  it('有料会員は月額1980円', () => {
-    expect(PREMIUM_MEMBERSHIP_PRICE).toBe(1980)
   })
   it('表示', () => {
     expect(formatPrice(0)).toBe('無料')

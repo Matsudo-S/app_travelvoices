@@ -4,7 +4,6 @@
 -- 新価格:
 --   個別記事        0〜500円、50円刻み（0円=無料）
 --   作者サブスク    月額100〜1000円、50円刻み
---   有料会員        月額1980円
 --
 -- 既存の記事・購読・加入の価格は変更しない。
 -- 制約は NOT VALID で付けるため、既存行（改定前の価格）はそのまま残り、
@@ -22,7 +21,3 @@ alter table public.profiles add constraint profiles_subscription_price_valid
     subscription_price is null
     or (subscription_price between 100 and 1000 and subscription_price % 50 = 0)
   ) not valid;
-
--- 有料会員の月額（既存加入行の price はそのまま）
-alter table public.platform_memberships
-  alter column price set default 1980;

@@ -33,6 +33,3 @@ export function isSubscribablePrice(price: number): boolean {
     (Number.isInteger(price) && price >= 1100 && price <= 3000 && price % 100 === 0)
   )
 }
-
-// 有料会員（全記事視聴）の月額
-export const PREMIUM_MEMBERSHIP_PRICE = 1980

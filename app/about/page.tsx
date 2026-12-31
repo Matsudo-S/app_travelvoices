@@ -21,7 +21,7 @@ export default function AboutPage() {
             <ul style={{ fontSize: '1.1rem', lineHeight: '1.8', color: '#555' }}>
               <li>旅行記事の投稿・共有</li>
               <li>個別記事の購入・販売</li>
-              <li>有料会員による全記事閲覧</li>
+              <li>作者の月額プランの購読</li>
               <li>旅行体験のコミュニティ</li>
             </ul>
           </div>

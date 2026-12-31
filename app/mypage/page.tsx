@@ -5,7 +5,6 @@ import { createClient } from '@/lib/supabase/server'
 import ProfileEditor from './ProfileEditor'
 import MyPageShell from './MyPageShell'
 import SubscriptionSection, { MySubscription } from './SubscriptionSection'
-import { getPlatformMembership } from '@/lib/subscription-server'
 import { deriveConnectStatus } from '@/lib/connect'
 import { getConnectState, refreshConnectState } from '@/lib/connect-server'
 import { getStripe } from '@/lib/stripe'
@@ -77,8 +76,6 @@ const MyPage = async () => {
     .eq('author_id', user.id)
     .in('status', ['active', 'trialing'])
 
-  const membership = await getPlatformMembership(supabase, user.id)
-
   const stripe = getStripe()
   const connectState = stripe
     ? await refreshConnectState(stripe, user.id).catch(() => getConnectState(user.id))
@@ -116,7 +113,6 @@ const MyPage = async () => {
             subscriptionPrice={profile?.subscription_price ?? null}
             subscriberCount={subscriberCount ?? 0}
             subscriptions={mySubscriptions}
-            membership={membership}
             connectStatus={deriveConnectStatus(connectState)}
             hasPaidPosts={(paidPostCount ?? 0) > 0}
           />
