@@ -19,6 +19,7 @@ export default function PostEditor() {
   const [body, setBody] = useState('')
   const [price, setPrice] = useState(0)
   const [saving, setSaving] = useState(false)
+  const [preview, setPreview] = useState(false)
 
   useEffect(() => {
     createClient().auth.getUser().then(({ data }) => {
@@ -101,6 +102,23 @@ export default function PostEditor() {
             : `購入した人だけが本文を読めます。説明文は購入前にも表示されます。`}
         </span>
       </label>
+      <button type="button" className={styles.previewToggle} onClick={() => setPreview((v) => !v)}>
+        {preview ? 'プレビューを閉じる' : '投稿前にプレビューする'}
+      </button>
+      {preview && (
+        <article className={styles.preview}>
+          <p className={styles.previewEyebrow}>{price > 0 ? `有料記事・${formatPrice(price)}` : '無料記事'}</p>
+          <h2 className={styles.previewTitle}>{title.trim() || '無題の旅'}</h2>
+          {description.trim() && <p className={styles.previewDescription}>{description}</p>}
+          {price > 0 ? (
+            <p className={styles.previewPaywall}>本文は購入した人だけに表示されます。</p>
+          ) : (
+            <div className={styles.previewBody}>
+              {body.split(/\n{2,}/).filter(Boolean).map((para, i) => <p key={i}>{para}</p>)}
+            </div>
+          )}
+        </article>
+      )}
       <button type="button" className={styles.submit} disabled={saving} onClick={handleSubmit}>
         {saving ? '投稿中…' : '記事を投稿する'}
       </button>

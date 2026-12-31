@@ -14,3 +14,12 @@
 .submit:disabled { opacity: .6; }
 .loginNotice { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; background: var(--paper-soft); border: 1px solid var(--line); border-radius: 16px; padding: 28px; line-height: 1.8; }
 @media (max-width: 640px) { .form { padding: 20px 16px; } .title { font-size: 1.8rem; } }
+
+.previewToggle { min-height: 48px; border: 1px solid var(--sea); border-radius: 999px; background: transparent; color: var(--sea); font-size: .95rem; font-weight: 600; cursor: pointer; }
+.preview { border: 1px solid var(--line); border-radius: 12px; padding: 24px; background: #fff; }
+.previewEyebrow { letter-spacing: .15em; font-size: .75rem; color: var(--persimmon); margin: 0 0 8px; }
+.previewTitle { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.4; margin: 0 0 16px; word-break: break-word; }
+.previewDescription { line-height: 1.9; color: var(--ink-soft); border-left: 3px solid var(--line); padding-left: 14px; white-space: pre-wrap; }
+.previewBody { line-height: 2; }
+.previewBody p { margin: 0 0 1.2em; white-space: pre-wrap; word-break: break-word; }
+.previewPaywall { text-align: center; color: var(--muted); padding: 20px 0; margin: 0; }
