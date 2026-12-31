@@ -19,7 +19,7 @@ describe('contact mail', () => {
     const mail = buildOperatorEmail(input, 'from@example.com')
     expect(CONTACT_TO_EMAIL).toBe('travel.voices.mail@gmail.com')
     expect(mail.to).toBe('travel.voices.mail@gmail.com')
-    expect(mail.reply_to).toBe('you@example.com')
+    expect(mail.replyTo).toBe('you@example.com')
     expect(mail.text).toContain('松戸')
     expect(mail.text).toContain('質問の本文です')
     expect(mail.text).toContain('支払い・決済について')
@@ -31,21 +31,22 @@ describe('contact mail', () => {
     expect(mail.text).toContain('控え')
     expect(mail.text).toContain('質問の本文です')
   })
-  it('RESEND_API_KEY未設定ならskipped', async () => {
-    const prev = process.env.RESEND_API_KEY
-    delete process.env.RESEND_API_KEY
-    const fetchFn = jest.fn()
-    await expect(sendContactEmails(input, fetchFn as never)).resolves.toBe('skipped')
-    expect(fetchFn).not.toHaveBeenCalled()
-    if (prev) process.env.RESEND_API_KEY = prev
+  it('GMAIL_APP_PASSWORD未設定ならskipped', async () => {
+    const prev = process.env.GMAIL_APP_PASSWORD
+    delete process.env.GMAIL_APP_PASSWORD
+    await expect(sendContactEmails(input)).resolves.toBe('skipped')
+    if (prev) process.env.GMAIL_APP_PASSWORD = prev
   })
-  it('APIキーありで2通送信しsent、失敗でfailed', async () => {
-    process.env.RESEND_API_KEY = 'test-key'
-    const okFetch = jest.fn().mockResolvedValue({ ok: true })
-    await expect(sendContactEmails(input, okFetch as never)).resolves.toBe('sent')
-    expect(okFetch).toHaveBeenCalledTimes(2)
-    const ngFetch = jest.fn().mockResolvedValue({ ok: false })
-    await expect(sendContactEmails(input, ngFetch as never)).resolves.toBe('failed')
-    delete process.env.RESEND_API_KEY
+  it('Gmail SMTPで2通送信しsent、失敗でfailed', async () => {
+    const sendMail = jest.fn().mockResolvedValue({})
+    await expect(sendContactEmails(input, { sendMail })).resolves.toBe('sent')
+    expect(sendMail).toHaveBeenCalledTimes(2)
+    expect(sendMail.mock.calls[0][0].from).toBe(
+      'travelvoices <travel.voices.mail@gmail.com>',
+    )
+    expect(sendMail.mock.calls[0][0].to).toBe('travel.voices.mail@gmail.com')
+    expect(sendMail.mock.calls[1][0].to).toBe('you@example.com')
+    const ng = jest.fn().mockRejectedValue(new Error('smtp error'))
+    await expect(sendContactEmails(input, { sendMail: ng })).resolves.toBe('failed')
   })
 })

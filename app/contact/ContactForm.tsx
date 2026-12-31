@@ -48,7 +48,7 @@ export default function ContactForm() {
       } else if (data.mail === 'sent') {
         showToast('お問い合わせを送信しました。控えメールも送りました', 'success')
       } else {
-        showToast('お問い合わせを送信しました', 'success')
+        showToast('お問い合わせを受け付けました（メール送信は未設定です）', 'success')
       }
     } catch {
       showToast('送信できませんでした', 'error')

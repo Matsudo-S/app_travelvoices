@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     saved = !insertError
   }
 
-  // RESEND_API_KEY未設定時は 'skipped' でDB保存のみ
+  // GMAIL_APP_PASSWORD未設定時は 'skipped' でDB保存のみ
   const mail = await sendContactEmails(input)
 
   if (!saved && mail !== 'sent') {

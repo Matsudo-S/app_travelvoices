@@ -1,3 +1,4 @@
+import nodemailer from 'nodemailer'
 import { CONTACT_CATEGORIES, type ContactInput } from './contact'
 
 // お問い合わせの運営宛先
@@ -6,7 +7,7 @@ export const CONTACT_TO_EMAIL = 'travel.voices.mail@gmail.com'
 export interface ContactEmail {
   from: string
   to: string
-  reply_to?: string
+  replyTo?: string
   subject: string
   text: string
 }
@@ -32,7 +33,7 @@ export function buildOperatorEmail(input: ContactInput, from: string): ContactEm
   return {
     from,
     to: CONTACT_TO_EMAIL,
-    reply_to: input.email,
+    replyTo: input.email,
     subject: `【travelvoices お問い合わせ】${input.subject}`,
     text: ['travelvoicesへお問い合わせがありました。', '', ...bodyLines(input)].join('\n'),
   }
@@ -62,27 +63,37 @@ export function buildReceiptEmail(input: ContactInput, from: string): ContactEma
 
 export type ContactMailResult = 'sent' | 'skipped' | 'failed'
 
-// Resend APIで運営宛＋ユーザー控えを送信する。
-// RESEND_API_KEY未設定時は 'skipped'（DB保存のみで画面は壊さない）。
+// 送信に使うGmailアドレス（環境変数で上書き可）
+export function contactGmailAddress(): string {
+  return process.env.CONTACT_GMAIL_ADDRESS || CONTACT_TO_EMAIL
+}
+
+export interface MailTransporter {
+  sendMail: (mail: ContactEmail) => Promise<unknown>
+}
+
+// Gmail SMTP（アプリパスワード）で運営宛＋ユーザー控えを送信する。
+// GMAIL_APP_PASSWORD未設定時は 'skipped'（DB保存のみで画面は壊さない）。
 export async function sendContactEmails(
   input: ContactInput,
-  fetchFn: typeof fetch = fetch,
+  transporter?: MailTransporter,
 ): Promise<ContactMailResult> {
-  const apiKey = process.env.RESEND_API_KEY
-  if (!apiKey) return 'skipped'
-  const from = process.env.CONTACT_FROM_EMAIL || 'onboarding@resend.dev'
+  const appPassword = process.env.GMAIL_APP_PASSWORD
+  if (!transporter && !appPassword) return 'skipped'
+  const address = contactGmailAddress()
+  const from = `travelvoices <${address}>`
+  const mailer =
+    transporter ??
+    nodemailer.createTransport({
+      host: 'smtp.gmail.com',
+      port: 465,
+      secure: true,
+      auth: { user: address, pass: appPassword },
+    })
   const emails = [buildOperatorEmail(input, from), buildReceiptEmail(input, from)]
   try {
     for (const email of emails) {
-      const res = await fetchFn('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${apiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(email),
-      })
-      if (!res.ok) return 'failed'
+      await mailer.sendMail(email)
     }
     return 'sent'
   } catch {
