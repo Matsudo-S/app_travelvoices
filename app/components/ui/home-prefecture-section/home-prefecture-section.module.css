@@ -335,6 +335,15 @@
   gap: 2px;
 }
 
+/* 九州/沖縄は地図の下端に近いため、リストを上方向に開いて
+   鹿児島県・沖縄県が枠の下で切れないようにする */
+.regionGroup:nth-child(9) .prefectureList {
+  top: auto;
+  bottom: calc(100% + 4px);
+  max-height: none;
+  overflow-y: visible;
+}
+
 .prefectureButton {
   background: #f5f5f5;
   color: #333;
