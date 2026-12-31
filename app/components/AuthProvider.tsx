@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { useAuthEffect } from '@/hooks/useAuthEffect'
 
 export default function AuthProvider() {
   useEffect(() => {
@@ -11,8 +10,5 @@ export default function AuthProvider() {
     }
   }, [])
 
-  // Stripe顧客作成のフック stripe連携後にコメントアウト外す
-  // useAuthEffect()
-  
   return null // このコンポーネントは何もレンダリングしない
 }

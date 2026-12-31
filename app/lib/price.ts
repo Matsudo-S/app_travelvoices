@@ -7,3 +7,13 @@ export function isValidPrice(price: number): boolean {
 export function formatPrice(price: number): string {
   return price === 0 ? '無料' : `${price.toLocaleString('ja-JP')}円`
 }
+
+// 作者サブスク月額: 50〜1000円は50円刻み、1000円超は100円刻みで3000円まで
+export const SUBSCRIPTION_PRICE_OPTIONS = [
+  ...Array.from({ length: 20 }, (_, i) => (i + 1) * 50),
+  ...Array.from({ length: 20 }, (_, i) => 1100 + i * 100),
+]
+
+export function isValidSubscriptionPrice(price: number): boolean {
+  return SUBSCRIPTION_PRICE_OPTIONS.includes(price)
+}
