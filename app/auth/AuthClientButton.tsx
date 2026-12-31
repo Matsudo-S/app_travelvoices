@@ -15,6 +15,11 @@ const AuthClientButton = ({ initialUserId = null }: { initialUserId?: string | n
   const [userId, setUserId] = useState<string | null>(initialUserId)
 
   useEffect(() => {
+    const pendingToast = sessionStorage.getItem('travelvoices:toast')
+    if (pendingToast) {
+      sessionStorage.removeItem('travelvoices:toast')
+      showToast(pendingToast, 'info')
+    }
     const supabase = createClient()
     supabase.auth.getUser().then(({ data }) => setUserId(data.user?.id ?? null))
 

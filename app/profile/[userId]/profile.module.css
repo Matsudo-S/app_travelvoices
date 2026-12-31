@@ -1,0 +1,73 @@
+.pageWrapper {
+  padding: 120px 20px 80px;
+  min-height: 100vh;
+  background-color: #f7f3ec;
+  color: #1d2421;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.card {
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+  background: #fffdf8;
+  border: 1px solid #e3ddd2;
+  border-radius: 20px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+}
+
+.avatar,
+.avatarFallback {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin: 0 auto;
+}
+
+.avatarFallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0e5a5a;
+  color: #f7f3ec;
+  font-size: 2.8rem;
+  font-weight: 600;
+}
+
+.name {
+  margin-top: 1.25rem;
+  font-size: 1.8rem;
+  overflow-wrap: anywhere;
+}
+
+.bio {
+  margin-top: 0.75rem;
+  color: #3c4540;
+  line-height: 1.8;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .pageWrapper {
+    padding: 100px 16px 60px;
+  }
+  .card {
+    padding: 2rem 1.25rem;
+  }
+}
+
+.counts { display: flex; gap: 20px; justify-content: center; color: #5c665f; margin: 4px 0 0; }
+.counts strong { color: #1d2421; }
+.followWrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 8px; }
+.followButton, .followingButton {
+  min-height: 44px; padding: 10px 32px; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer;
+}
+.followButton { border: 1px solid #0e5a5a; background: #0e5a5a; color: #fffdf8; }
+.followingButton { border: 1px solid #e3ddd2; background: #fffdf8; color: #1d2421; }
+.followButton:disabled, .followingButton:disabled { opacity: 0.6; cursor: default; }
+.followError { color: #b3261e; font-size: 0.9rem; margin: 0; }

@@ -2,16 +2,16 @@ import Layout from '../components/layout/Layout'
 import LoginButton from '@/components/ui/login-button/LoginButton'
 import styles from './mypage.module.css'
 import { createClient } from '@/lib/supabase/server'
-import { Database } from '../lib/database.types'
 import ProfileEditor from './ProfileEditor'
+import MyPageShell from './MyPageShell'
 
 const MyPage = async () => {
   const supabase = await createClient()
   const {
-    data: { session },
-  } = await supabase.auth.getSession()
+    data: { user },
+  } = await supabase.auth.getUser()
 
-  if (!session) {
+  if (!user) {
     return (
       <Layout>
         <div className={styles.pageWrapper}>
@@ -20,7 +20,7 @@ const MyPage = async () => {
             <div className={styles.loginNotice}>
               <h2 className={styles.loginTitle}>マイページを利用するにはログインが必要です</h2>
               <p className={styles.loginDescription}>
-                Travel Voices のすべての機能にアクセスするにはアカウントでサインインしてください。
+                ログインすると、他のユーザーに表示されるプロフィールを編集できます。
               </p>
               <div className={styles.loginButtonWrap}>
                 <LoginButton />
@@ -34,99 +34,36 @@ const MyPage = async () => {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('display_name, avatar_url, email, interval, is_subscription, stripe_customer')
-    .eq('id', session.user.id)
-    .single()
+    .select('user_id, display_name, avatar_url, bio')
+    .eq('user_id', user.id)
+    .maybeSingle()
 
   const displayName =
-    profile?.display_name || session.user.user_metadata?.full_name || 'ゲストユーザー'
-  const avatarUrl = profile?.avatar_url || '/avatars/default-avatar.svg'
-  const isSubscriptionActive = profile?.is_subscription ?? false
-  const subscriptionInterval = profile?.interval ?? '月額'
+    profile?.display_name || user.user_metadata?.full_name || user.user_metadata?.name || ''
+  const avatarUrl = profile?.avatar_url || user.user_metadata?.avatar_url || ''
 
   return (
     <Layout>
       <div className={styles.pageWrapper}>
         <div className={styles.pageContainer}>
           <h1 className={styles.pageTitle}>マイページ</h1>
-
+          <MyPageShell profileEditor={(
           <section className={styles.section}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>プロフィール</h2>
+              <p className={styles.sectionNote}>
+                ここで登録した名前・画像・自己紹介が、他のユーザーに表示されます。
+              </p>
             </div>
             <ProfileEditor
-              userId={session.user.id}
+              userId={user.id}
               displayName={displayName}
-              email={session.user.email ?? ''}
+              bio={profile?.bio ?? ''}
+              email={user.email ?? ''}
               avatarUrl={avatarUrl}
             />
           </section>
-
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>サブスクリプション</h2>
-            </div>
-            <div className={styles.subscriptionCard}>
-              <div>
-                <h3 className={styles.subscriptionName}>有料会員プラン</h3>
-                <p className={styles.subscriptionPrice}>¥980/{subscriptionInterval}</p>
-              </div>
-              <span
-                className={`${styles.subscriptionBadge} ${
-                  isSubscriptionActive ? styles.subscriptionActive : styles.subscriptionInactive
-                }`}
-              >
-                {isSubscriptionActive ? 'アクティブ' : '未契約'}
-              </span>
-            </div>
-            <p className={styles.subscriptionMeta}>次回請求日: 2025年2月15日</p>
-          </section>
-
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>購入記事一覧</h2>
-            </div>
-            <div className={styles.articleList}>
-              <div className={styles.articleCard}>
-                <div>
-                  <h3 className={styles.articleTitle}>沖縄の美しいビーチガイド</h3>
-                  <p className={styles.articleMeta}>購入日: 2025年1月10日</p>
-                </div>
-                <div className={styles.articleActions}>
-                  <p className={styles.articlePrice}>¥1,200</p>
-                  <button className={styles.buttonSecondary}>読む</button>
-                </div>
-              </div>
-              <div className={styles.articleCard}>
-                <div>
-                  <h3 className={styles.articleTitle}>京都の隠れた名所</h3>
-                  <p className={styles.articleMeta}>購入日: 2025年1月5日</p>
-                </div>
-                <div className={styles.articleActions}>
-                  <p className={styles.articlePrice}>¥800</p>
-                  <button className={styles.buttonSecondary}>読む</button>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section className={styles.section}>
-            <div className={styles.sectionHeader}>
-              <h2 className={styles.sectionTitle}>ブックマーク記事</h2>
-            </div>
-            <div className={styles.articleList}>
-              <div className={styles.articleCard}>
-                <div>
-                  <h3 className={styles.articleTitle}>東京の隠れたカフェ</h3>
-                  <p className={styles.articleMeta}>ブックマーク日: 2025年1月12日</p>
-                </div>
-                <div className={styles.articleActions}>
-                  <button className={styles.buttonGhost}>削除</button>
-                  <button className={styles.buttonSecondary}>読む</button>
-                </div>
-              </div>
-            </div>
-          </section>
+          )} />
         </div>
       </div>
     </Layout>
