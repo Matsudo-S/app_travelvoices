@@ -328,9 +328,9 @@
   z-index: 20;
   max-height: clamp(150px, 25vw, 200px);
   overflow-y: auto;
-  min-width: clamp(100px, 15vw, 120px);
+  min-width: clamp(168px, 20vw, 196px);
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
   padding: 4px;
   gap: 2px;
 }
@@ -355,6 +355,7 @@
   transition: all 0.2s ease;
   border-radius: 2px;
   font-weight: 400;
+  white-space: nowrap;
 }
 
 .prefectureButton:hover {
