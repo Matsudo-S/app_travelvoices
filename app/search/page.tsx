@@ -1,78 +1,75 @@
+import Link from 'next/link'
 import Layout from '../components/layout/Layout'
+import LessonCard from '../components/ui/lesson-card/lesson-card'
+import { createClient } from '@/lib/supabase/server'
+import { fetchAuthors } from '@/lib/authors'
+import { searchPosts } from '@/lib/search-posts'
+import { CATEGORIES, PREFECTURES } from '@/lib/constants'
+import { categoryLabel } from '@/lib/categories'
+import styles from './search.module.css'
 
-interface SearchPageProps {
-  searchParams?: Promise<{ prefecture?: string; category?: string; keyword?: string }>
-}
-
-export default async function SearchPage({ searchParams }: SearchPageProps) {
-  const resolvedSearchParams = await searchParams
-  const prefectureParam = resolvedSearchParams?.prefecture || ''
-  const prefectures = prefectureParam ? prefectureParam.split(',') : []
-  const category = resolvedSearchParams?.category || ''
-  const keyword = resolvedSearchParams?.keyword || ''
+export default async function SearchPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ keyword?: string; category?: string; prefecture?: string }>
+}) {
+  const params = await searchParams
+  const keyword = params?.keyword?.trim() ?? ''
+  const category = params?.category?.trim() ?? ''
+  const prefecture = params?.prefecture?.trim() ?? ''
+  const supabase = await createClient()
+  const posts = await searchPosts(supabase as never, { keyword, category, prefecture })
+  const authors = await fetchAuthors(supabase, posts.map((post) => post.author_id))
+  const hasFilter = !!(keyword || category || prefecture)
 
   return (
     <Layout>
-      <div style={{ padding: '120px 20px 80px', minHeight: '100vh', backgroundColor: '#f8f9fa' }}>
-        <div style={{ maxWidth: '800px', margin: '0 auto' }}>
-          <h1 style={{ fontSize: '2.5rem', marginBottom: '2rem', color: '#333' }}>記事検索</h1>
-          <div style={{ backgroundColor: 'white', padding: '2rem', borderRadius: '8px', boxShadow: '0 2px 10px rgba(0,0,0,0.1)' }}>
-            {(prefectures.length || category || keyword) && (
-              <div style={{ marginBottom: '1rem', color: '#555' }}>
-                <strong>適用中の条件:</strong>
-                {prefectures.length > 0 && <span style={{ marginLeft: 8 }}>都道府県: {prefectures.join('、')}</span>}
-                {category && <span style={{ marginLeft: 12 }}>カテゴリ: {category}</span>}
-                {keyword && <span style={{ marginLeft: 12 }}>キーワード: {keyword}</span>}
-              </div>
-            )}
-            <div style={{ marginBottom: '2rem' }}>
-              <input
-                type="text"
-                placeholder="目的地やキーワードで検索..."
-                defaultValue={keyword}
-                style={{
-                  width: '100%',
-                  padding: '1rem',
-                  fontSize: '1.1rem',
-                  border: '2px solid #ddd',
-                  borderRadius: '8px',
-                  outline: 'none',
-                }}
-              />
+      <div className={styles.page}>
+        <div className={styles.container}>
+          <p className={styles.eyebrow}>SEARCH</p>
+          <h1 className={styles.title}>記事を探す</h1>
+          <form className={styles.searchForm} action="/search" method="get">
+            <input className={styles.searchInput} type="search" name="keyword"
+              defaultValue={keyword} placeholder="タイトルや本文の言葉で検索" aria-label="キーワード" />
+            <select className={styles.searchSelect} name="category" defaultValue={category} aria-label="カテゴリ">
+              <option value="">カテゴリすべて</option>
+              {category && !CATEGORIES.includes(category) && (
+                <option value={category}>{categoryLabel(category)}</option>
+              )}
+              {CATEGORIES.map((cat) => (
+                <option key={cat} value={cat}>{categoryLabel(cat)}</option>
+              ))}
+            </select>
+            <select className={styles.searchSelect} name="prefecture" defaultValue={prefecture} aria-label="都道府県">
+              <option value="">都道府県すべて</option>
+              {prefecture && !PREFECTURES.includes(prefecture) && (
+                <option value={prefecture}>{prefecture}</option>
+              )}
+              {PREFECTURES.map((pref) => (
+                <option key={pref} value={pref}>{pref}</option>
+              ))}
+            </select>
+            <button className={styles.searchButton} type="submit">検索</button>
+          </form>
+          {hasFilter && (
+            <p className={styles.filterNote}>
+              {posts.length}件見つかりました。
+              <Link href="/search" className={styles.clearLink}>条件をすべて解除</Link>
+            </p>
+          )}
+          {posts.length > 0 ? (
+            <div className={styles.grid}>
+              {posts.map((post, i) => (
+                <LessonCard key={post.id} lesson={post as never} index={i}
+                  author={post.author_id ? authors.get(post.author_id) ?? null : null} />
+              ))}
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem' }}>
-              <div style={{ border: '1px solid #ddd', borderRadius: '8px', padding: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: '#2a2a2a' }}>東京の旅</h3>
-                <p style={{ color: '#666', marginBottom: '1rem' }}>東京の隠れた名所を紹介</p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#888' }}>¥500</span>
-                  <button style={{ backgroundColor: '#2a2a2a', color: 'white', padding: '0.5rem 1rem', border: 'none', borderRadius: '4px' }}>
-                    詳細を見る
-                  </button>
-                </div>
-              </div>
-              <div style={{ border: '1px solid #ddd', borderRadius: '8px', padding: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: '#2a2a2a' }}>京都の旅</h3>
-                <p style={{ color: '#666', marginBottom: '1rem' }}>京都の伝統的な文化体験</p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#888' }}>¥800</span>
-                  <button style={{ backgroundColor: '#2a2a2a', color: 'white', padding: '0.5rem 1rem', border: 'none', borderRadius: '4px' }}>
-                    詳細を見る
-                  </button>
-                </div>
-              </div>
-              <div style={{ border: '1px solid #ddd', borderRadius: '8px', padding: '1.5rem' }}>
-                <h3 style={{ fontSize: '1.3rem', marginBottom: '1rem', color: '#2a2a2a' }}>沖縄の旅</h3>
-                <p style={{ color: '#666', marginBottom: '1rem' }}>沖縄の美しいビーチと文化</p>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ color: '#888' }}>¥1,200</span>
-                  <button style={{ backgroundColor: '#2a2a2a', color: 'white', padding: '0.5rem 1rem', border: 'none', borderRadius: '4px' }}>
-                    詳細を見る
-                  </button>
-                </div>
-              </div>
+          ) : (
+            <div className={styles.empty}>
+              <p>{hasFilter ? '条件に合う記事が見つかりませんでした。' : 'まだ記事がありません。最初の旅の記録を投稿してみませんか。'}</p>
+              <Link href="/create-post" className={styles.emptyLink}>自分の旅を投稿する</Link>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </Layout>

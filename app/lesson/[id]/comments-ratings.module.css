@@ -1,0 +1,32 @@
+.wrap { margin-top: 56px; padding-top: 36px; border-top: 1px solid var(--line); }
+.title { font-family: var(--font-display); font-size: 1.4rem; margin: 0 0 12px; }
+.summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; font-weight: 700; color: var(--persimmon); margin: 0 0 20px; }
+.summaryNote { font-weight: 400; color: var(--muted); font-size: .88rem; }
+.note { color: var(--muted); line-height: 1.8; }
+.loginNotice { background: var(--paper-soft); border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 24px; line-height: 1.8; }
+.rateBox { display: flex; flex-direction: column; gap: 8px; margin-bottom: 28px; }
+.rateLabel { font-weight: 600; }
+.stars { display: flex; flex-wrap: wrap; gap: 2px; }
+.starButton { width: 44px; height: 44px; border: none; background: transparent; font-size: 1.35rem; line-height: 1; color: var(--line); cursor: pointer; padding: 0; border-radius: 8px; }
+.starButton:hover, .starButton:focus-visible { color: var(--persimmon); outline: 2px solid var(--sea); outline-offset: 1px; }
+.starOn { color: var(--persimmon); }
+.starHalf { font-size: 1rem; }
+.commentList { list-style: none; margin: 0 0 28px; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+.comment { border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; background: #fff; }
+.commentHead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 8px; }
+.commentAuthor { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); text-decoration: none; font-weight: 600; }
+.commentAuthor:hover { color: var(--sea); }
+.avatar, .avatarFallback { width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0; }
+.avatar { object-fit: cover; display: block; }
+.avatarFallback { display: inline-flex; align-items: center; justify-content: center; background: var(--sea); color: #fff; font-weight: 700; }
+.commentHead time { color: var(--muted); font-size: .88rem; }
+.deleteButton { margin-left: auto; min-height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; background: transparent; color: var(--ink-soft); cursor: pointer; }
+.commentBody { margin: 0; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.form { display: flex; flex-direction: column; gap: 10px; }
+.formLabel { font-weight: 600; }
+.textarea { font-size: 16px; line-height: 1.8; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); resize: vertical; }
+.submitButton { align-self: flex-start; min-height: 48px; padding: 0 28px; border: none; border-radius: 999px; background: var(--sea); color: #fff; font-weight: 600; cursor: pointer; }
+@media (max-width: 640px) {
+  .submitButton { align-self: stretch; }
+  .starButton { width: 40px; }
+}
