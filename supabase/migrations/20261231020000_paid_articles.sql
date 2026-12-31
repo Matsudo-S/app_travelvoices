@@ -16,12 +16,12 @@ end $$;
 
 -- post.id にデフォルトが無ければ付ける（uuid / bigint 両対応）
 do $$
-declare id_type text; id_default text;
+declare id_type text; id_default text; id_identity text;
 begin
-  select data_type, column_default into id_type, id_default
+  select data_type, column_default, is_identity into id_type, id_default, id_identity
   from information_schema.columns
   where table_schema = 'public' and table_name = 'post' and column_name = 'id';
-  if id_default is null then
+  if id_default is null and coalesce(id_identity, 'NO') <> 'YES' then
     if id_type = 'uuid' then
       alter table public.post alter column id set default gen_random_uuid();
     elsif id_type in ('bigint', 'integer') then
