@@ -427,7 +427,8 @@
   .footer__about { text-align: center; }
   .footer__aboutTitle { align-items: center; }
   .footer__concept {
-    font-size: clamp(15px, 4.6vw, 20px);
+    /* 17文字nowrapが画面幅に必ず収まる上限 */
+    font-size: min(clamp(15px, 4.6vw, 20px), calc((100vw - 40px) / 17.8));
     letter-spacing: 0;
   }
   .footer__sustainability p {

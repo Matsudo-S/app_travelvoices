@@ -237,10 +237,11 @@
 .mv :global(.swiper-button-prev)::after, .mv :global(.swiper-button-next)::after { font-size: 16px; }
 @media (max-width: 768px) {
   .intro { padding: 72px 20px; }
-  .heroTitle { font-size: clamp(1.9rem, 10vw, 3rem); letter-spacing: .02em; }
+  /* 9文字nowrapが左右padding内に収まる上限にする(LINE等でフォントが太くてもはみ出さない) */
+  .heroTitle { font-size: min(3rem, calc((100vw - 48px) / 9.5)); letter-spacing: .02em; }
   .heroLead { margin-top: 18px; font-size: .92rem; line-height: 1.85; }
   .heroActions { margin-top: 24px; }
   .heroPrimary, .heroSecondary { min-height: 50px; padding: 0 20px; font-size: .9rem; }
-  .slide__text { margin: 0 84px calc(28px + env(safe-area-inset-bottom)) 0; padding: 13px 16px; max-width: calc(100vw - 102px); }
+  .slide__text { margin: 0 84px calc(28px + env(safe-area-inset-bottom)) 0; padding: 13px 16px; max-width: calc(100% - 84px); }
   .mv :global(.swiper-button-prev), .mv :global(.swiper-button-next) { display: none; }
 }

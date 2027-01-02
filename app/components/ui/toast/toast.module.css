@@ -10,13 +10,16 @@
   z-index: 1000;
   font-size: 14px;
   font-weight: 500;
+  max-width: calc(100vw - 40px);
   opacity: 0;
-  transform: translateX(100%);
+  visibility: hidden;
+  transform: translateX(calc(100% + 20px));
   transition: all 0.3s ease;
 }
 
 .toast.show {
   opacity: 1;
+  visibility: visible;
   transform: translateX(0);
 }
 
